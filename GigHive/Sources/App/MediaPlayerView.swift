@@ -3,74 +3,12 @@ import AVKit
 import AVFoundation
 import UIKit
 
-final class AudioPlaybackState: ObservableObject {
-    @Published var isPlaying: Bool = false
-    @Published var currentTimeSeconds: Double = 0
-    @Published var durationSeconds: Double = 0
-    @Published var scrubPositionSeconds: Double = 0
-    @Published var isScrubbing: Bool = false
-
-    @MainActor
-    func reset() {
-        isPlaying = false
-        currentTimeSeconds = 0
-        durationSeconds = 0
-        scrubPositionSeconds = 0
-        isScrubbing = false
-    }
-}
-
-struct PlayerViewController: UIViewControllerRepresentable {
-    let player: AVPlayer
-    
-    func makeUIViewController(context: Context) -> AVPlayerViewController {
-        logWithTimestamp("[PlayerVC] makeUIViewController called")
-        let controller = AVPlayerViewController()
-        controller.player = player
-        controller.allowsPictureInPicturePlayback = true
-        controller.showsPlaybackControls = true
-        controller.delegate = context.coordinator
-        logWithTimestamp("[PlayerVC] Created controller with player=\(player)")
-        return controller
-    }
-    
-    func updateUIViewController(_ uiViewController: AVPlayerViewController, context: Context) {
-        let currentTime = uiViewController.player?.currentTime().seconds ?? -1
-        let rate = uiViewController.player?.rate ?? -1
-        logWithTimestamp("[PlayerVC] updateUIViewController called - currentTime=\(currentTime) rate=\(rate)")
-        if uiViewController.player !== player {
-            logWithTimestamp("[PlayerVC] ⚠️ Player instance changed, updating (this should NOT happen)")
-            uiViewController.player = player
-        } else {
-            logWithTimestamp("[PlayerVC] ✅ Player instance is the same, no update needed")
-        }
-    }
-    
-    func makeCoordinator() -> Coordinator {
-        Coordinator()
-    }
-    
-    class Coordinator: NSObject, AVPlayerViewControllerDelegate {
-        func playerViewController(_ playerViewController: AVPlayerViewController, willBeginFullScreenPresentationWithAnimationCoordinator coordinator: UIViewControllerTransitionCoordinator) {
-            let currentTime = playerViewController.player?.currentTime().seconds ?? -1
-            let rate = playerViewController.player?.rate ?? -1
-            logWithTimestamp("[PlayerVC] 🔲 Will BEGIN fullscreen presentation - time=\(currentTime) rate=\(rate)")
-        }
-        
-        func playerViewController(_ playerViewController: AVPlayerViewController, willEndFullScreenPresentationWithAnimationCoordinator coordinator: UIViewControllerTransitionCoordinator) {
-            let currentTime = playerViewController.player?.currentTime().seconds ?? -1
-            let rate = playerViewController.player?.rate ?? -1
-            logWithTimestamp("[PlayerVC] 🔲 Will END fullscreen presentation - time=\(currentTime) rate=\(rate)")
-        }
-    }
-}
+// AudioPlaybackState, PlayerViewController, and PlaybackOverlayState moved to
+// UnifiedVideoPlayerView.swift (Step 3). They are internal module-level types
+// and are visible here without import.
 
 struct MediaPlayerView: View {
-    private enum PlaybackOverlayState: Equatable {
-        case loading(String)
-        case failed(title: String, detail: String)
-        case none
-    }
+    // PlaybackOverlayState is now the module-level enum in UnifiedVideoPlayerView.swift.
 
     let baseURL: URL
     let entry: MediaEntry
