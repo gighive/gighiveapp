@@ -12,6 +12,31 @@ private func htmlEntityDecode(_ s: String) -> String {
     return r
 }
 
+/// Persists the guest upload record for a successful finalize response.
+/// Extracted from GuestUploadView.handleFinalizeResponse so the persistence path
+/// can be exercised in isolation by unit tests. The resp.deleteToken is
+/// intentionally NOT stored — guest deletes authorize via statusNonce, not
+/// UploaderDeleteTokenStore (see GuestUploadView for the full rationale).
+func persistGuestUploadRecord(from resp: FinalizeResponse, eventName: String, baseURLString: String) {
+    if let nonce = resp.statusNonce, let jobId = resp.uploadJobId {
+        let record = GuestUploadRecord(
+            statusNonce: nonce,
+            uploadJobId: jobId,
+            eventName: eventName,
+            submittedAt: Date(),
+            baseURLString: baseURLString,
+            approvalStatus: "pending",
+            lastSeenVideoCount: 0,
+            viewedUploadJobIds: [],
+            daysRemaining: nil
+        )
+        GuestUploadRecord.upsert(record)
+        logWithTimestamp("[GuestUpload] GuestUploadRecord upserted: nonce=\(nonce) jobId=\(jobId) baseURL=\(baseURLString)")
+    } else {
+        logWithTimestamp("[GuestUpload] ⚠️ statusNonce or uploadJobId missing — record NOT persisted")
+    }
+}
+
 /// Extracts a JSON object string from a response body that may be wrapped in HTML.
 /// Returns nil if no balanced JSON object containing known keys can be found.
 func extractJSONCandidate(_ text: String) -> String? {

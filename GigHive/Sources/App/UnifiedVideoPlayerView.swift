@@ -753,30 +753,29 @@ struct UnifiedVideoPlayerView: View {
     }
 
     /// Non-destructive asset key status check. Only reads cached status via
-    /// statusOfValue(forKey:) — never calls loadValuesAsynchronously, so it
-    /// cannot poison keys that AVPlayerItem has not attempted to load yet.
+    /// status(of:) — never calls load(_:), so it cannot poison keys that
+    /// AVPlayerItem has not attempted to load yet.
     private func logAssetKeyStatus(_ asset: AVURLAsset, mediaURL: URL) {
-        let keys = ["playable", "duration", "tracks", "hasProtectedContent"]
-        var results: [String] = []
-        for key in keys {
-            var error: NSError?
-            let status = asset.statusOfValue(forKey: key, error: &error)
-            let errorText = error?.localizedDescription ?? "<nil>"
-            results.append("\(key)=\(assetKeyStatusDescription(status)) error=\(errorText)")
+        let durationStatus = asset.status(of: .duration)
+        let results = [
+            "playable=\(assetKeyStatusDescription(asset.status(of: .isPlayable)))",
+            "duration=\(assetKeyStatusDescription(durationStatus))",
+            "tracks=\(assetKeyStatusDescription(asset.status(of: .tracks)))",
+            "hasProtectedContent=\(assetKeyStatusDescription(asset.status(of: .hasProtectedContent)))"
+        ]
+        var durationDescription = "non-finite"
+        if case .loaded(let duration) = durationStatus, duration.seconds.isFinite {
+            durationDescription = String(format: "%.3f", duration.seconds)
         }
-        let durationSeconds = asset.duration.seconds
-        let durationDescription = durationSeconds.isFinite ? String(format: "%.3f", durationSeconds) : "non-finite"
         logWithTimestamp("[Asset] url=\(mediaURL.absoluteString) duration=\(durationDescription) keyStatuses=\(results)")
     }
 
-    private func assetKeyStatusDescription(_ status: AVKeyValueStatus) -> String {
+    private func assetKeyStatusDescription<Root, Value>(_ status: AVAsyncProperty<Root, Value>.Status) -> String {
         switch status {
-        case .unknown: return "unknown"
+        case .notYetLoaded: return "notYetLoaded"
         case .loading: return "loading"
         case .loaded: return "loaded"
-        case .failed: return "failed"
-        case .cancelled: return "cancelled"
-        @unknown default: return "unknown-default"
+        case .failed(let error): return "failed(\(error.localizedDescription))"
         }
     }
 

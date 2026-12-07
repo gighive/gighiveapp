@@ -170,8 +170,9 @@ struct PHPickerView: UIViewControllerRepresentable {
                 }
             }
 
-            DispatchQueue.main.async {
-                self.parent.onCopyCancelAvailable?({ [weak self] in
+            let copyCancelAvailable = self.parent.onCopyCancelAvailable
+            DispatchQueue.main.async { [weak self] in
+                copyCancelAvailable?({ [weak self] in
                     guard let self = self else { return }
                     self.didCancelLoad = true
 

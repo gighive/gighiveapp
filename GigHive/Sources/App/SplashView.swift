@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 struct SplashView: View {
     @EnvironmentObject var session: AuthSession
@@ -220,33 +221,6 @@ struct SplashView: View {
                 }
             }
 
-            // Hidden navigation links kept inside hierarchy for reliability on iOS 15
-            NavigationLink(destination: LoginView(), isActive: $goToLogin) { EmptyView() }
-                .frame(width: 0, height: 0)
-                .hidden()
-            NavigationLink(destination: UploadView(onUpload: { _ in 
-                logWithTimestamp("[Splash] Upload finished callback")
-            }), isActive: $goToUpload) { EmptyView() }
-                .frame(width: 0, height: 0)
-                .hidden()
-            NavigationLink(destination: GuestUploadView(), isActive: $goToGuestUpload) { EmptyView() }
-                .frame(width: 0, height: 0)
-                .hidden()
-            NavigationLink(
-                destination: Group {
-                    if let rec = bannerRecord { UnifiedVideoListView(context: .guest(record: rec)) } else { EmptyView() }
-                },
-                isActive: $goToBannerGallery) { EmptyView() }
-                .frame(width: 0, height: 0)
-                .hidden()
-            // goToDatabase: used by --uitest-navigate-database to bypass the NavigationLink tap
-            NavigationLink(destination: UnifiedVideoListView(context: .authenticated(
-                baseURL: session.baseURL ?? URL(string: "https://example.com")!,
-                credential: session.credential,
-                allowInsecureTLS: session.allowInsecureTLS
-            )), isActive: $goToDatabase) { EmptyView() }
-                .frame(width: 0, height: 0)
-                .hidden()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding()
@@ -385,7 +359,7 @@ struct SplashView: View {
                 }
                 Task { await pollGuestRecords() }
             }
-            .onChange(of: guestSession.rawToken) { token in
+            .onChange(of: guestSession.rawToken) { _, token in
                 if token != nil {
                     logWithTimestamp("[Splash] Guest token set while app open, navigating to GuestUploadView")
                     goToGuestUpload = true
@@ -393,9 +367,9 @@ struct SplashView: View {
                     goToGuestUpload = false
                 }
             }
-            .onChange(of: goToLogin) { newVal in logWithTimestamp("[Splash] goToLogin=\(newVal)") }
-            .onChange(of: goToDatabase) { newVal in logWithTimestamp("[Splash] goToDatabase=\(newVal)") }
-            .onChange(of: session.credential) { cred in
+            .onChange(of: goToLogin) { _, newVal in logWithTimestamp("[Splash] goToLogin=\(newVal)") }
+            .onChange(of: goToDatabase) { _, newVal in logWithTimestamp("[Splash] goToDatabase=\(newVal)") }
+            .onChange(of: session.credential) { _, cred in
                 guard cred != nil else { return }
                 let args = ProcessInfo.processInfo.arguments
                 // Delay to let LoginView finish dismissing before triggering navigation
@@ -421,9 +395,29 @@ struct SplashView: View {
                 guard scenePhase == .active else { return }
                 Task { await pollGuestRecords() }
             }
-            .onChange(of: scenePhase) { phase in
+            .onChange(of: scenePhase) { _, phase in
                 guard phase == .active else { return }
                 Task { await pollGuestRecords() }
+            }
+            .navigationDestination(isPresented: $goToLogin) { LoginView() }
+            .navigationDestination(isPresented: $goToUpload) {
+                UploadView(onUpload: { _ in
+                    logWithTimestamp("[Splash] Upload finished callback")
+                })
+            }
+            .navigationDestination(isPresented: $goToGuestUpload) { GuestUploadView() }
+            .navigationDestination(isPresented: $goToBannerGallery) {
+                Group {
+                    if let rec = bannerRecord { UnifiedVideoListView(context: .guest(record: rec)) } else { EmptyView() }
+                }
+            }
+            // goToDatabase: used by --uitest-navigate-database to bypass the NavigationLink tap
+            .navigationDestination(isPresented: $goToDatabase) {
+                UnifiedVideoListView(context: .authenticated(
+                    baseURL: session.baseURL ?? URL(string: "https://example.com")!,
+                    credential: session.credential,
+                    allowInsecureTLS: session.allowInsecureTLS
+                ))
             }
             
             VStack {

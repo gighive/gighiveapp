@@ -10,4 +10,4 @@ skipthisfileforgit.txt
 
 
 # ignore ansible infrastructure code directory
-gighiveinfra/
+/gighiveinfra

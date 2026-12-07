@@ -32,14 +32,8 @@ final class InsecureTrustDelegate: NSObject, URLSessionDelegate, URLSessionTaskD
            let trust = challenge.protectionSpace.serverTrust {
             let certCount = SecTrustGetCertificateCount(trust)
             if certCount > 0 {
-                var chainSummaries: [String] = []
-                chainSummaries.reserveCapacity(certCount)
-                for i in 0..<certCount {
-                    if let cert = SecTrustGetCertificateAtIndex(trust, i) {
-                        let summary = (SecCertificateCopySubjectSummary(cert) as String?) ?? "<no-subject>"
-                        chainSummaries.append(summary)
-                    }
-                }
+                let certs = (SecTrustCopyCertificateChain(trust) as? [SecCertificate]) ?? []
+                let chainSummaries = certs.map { (SecCertificateCopySubjectSummary($0) as String?) ?? "<no-subject>" }
                 logWithTimestamp("[TLS][InsecureTrustDelegate][\(source)] serverTrust certCount=\(certCount) chain=\(chainSummaries)")
             } else {
                 logWithTimestamp("[TLS][InsecureTrustDelegate][\(source)] serverTrust certCount=0")

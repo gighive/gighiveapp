@@ -3,13 +3,14 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 70;
+	objectVersion = 63;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		00C051439AFB7F39C3B52266 /* DatabaseAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F9CF8715060B92B2DB6CE37 /* DatabaseAPIClient.swift */; };
 		061762F60D8D7E5B045B2AD8 /* GuestUploadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FE7953F33CD9B6FF861D588 /* GuestUploadView.swift */; };
 		0F716F6E25BB7BECF5E8E8D6 /* GuestGalleryAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 441548FCF816523B92FA3A14 /* GuestGalleryAPIClient.swift */; };
+		12AECCA467FA6BD52527052D /* GigHiveUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44D77E1FCED4A84647662B95 /* GigHiveUITests.swift */; };
 		149FFB5F82036DA27CB0271B /* TUSKit in Frameworks */ = {isa = PBXBuildFile; productRef = C3C4B189A95EBE757284118F /* TUSKit */; };
 		294931D2D103D3ADC80B19B2 /* LoggingUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = 839DE2678BD36275271EBF1E /* LoggingUtils.swift */; };
 		29990A45D239EBD1765249AA /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A489F209BDAB477FEC85E098 /* ShareViewController.swift */; };
@@ -20,37 +21,46 @@
 		49009D21E3342CF9C8944C85 /* PresentationDetentsCompat.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE94FF1BF6D908B86A2108CC /* PresentationDetentsCompat.swift */; };
 		4CC143BC0546FAE655D2C6DC /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04BF8F1B65BA95BB2142AE1C /* Theme.swift */; };
 		4F1ED7510D79C2347D12EE9F /* MediaResourceLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A1E2D239BDF9110697BA03F /* MediaResourceLoader.swift */; };
+		53E1626B46C536259A153A1A /* AuthCredential.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8598B84ADC5C89D674E1AEE9 /* AuthCredential.swift */; };
 		57EC852635D164AD291093F7 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4277A683C1B980C1C5B228C0 /* LaunchScreen.storyboard */; };
 		5B102B67877597ED04281378 /* QRTokenAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28D73AF329991A0BFBA872DB /* QRTokenAPIClient.swift */; };
 		5B768C031C7ED840EFDCD34A /* AuthSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAD6C8E3E9BFFAA5BEF103E2 /* AuthSession.swift */; };
 		5F78A1BBC102A79495BBB0F6 /* AppVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90634783990CCD76E4E308CE /* AppVersion.swift */; };
 		62735CD70A08C4FD885C79FC /* UploadView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89281475A43AA7EDF94EE3D1 /* UploadView.swift */; };
+		64377CF731F0D345AAB1423B /* GigHiveUITestsLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B4F705B2BA415E0A70C3BD8 /* GigHiveUITestsLaunchTests.swift */; };
 		6B9A720746569E11A7E84C24 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB48CD79DA5D49B822B427D /* KeychainStore.swift */; };
 		6E378F8EA60791718B7AA9F0 /* FinalizeResponseHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 365A5A51360ACBC2E7C236ED /* FinalizeResponseHandler.swift */; };
 		756DFE1BEB25B412BFA4ADBF /* GuestUploadRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D44EE2E62114B09DB912F0C /* GuestUploadRecord.swift */; };
 		7E2C41359EB2A9174A2F89FB /* LoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0D7BFF9A60ECBDEB20D8D8D8 /* LoginView.swift */; };
 		8B24B334498A327D62A446AB /* SettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10665C7A5AD48621FE5A6B8 /* SettingsStore.swift */; };
+		966E9371CB4594ED61D3278E /* UnifiedVideoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C708EB52B37881CB4BADF7FA /* UnifiedVideoListView.swift */; };
 		976BF94829F092409E37B53E /* ShareHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB29F566070702C9A630820E /* ShareHelper.swift */; };
 		9BD9817722A2718FB2D58253 /* UploadClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2782A5D354995ABF69E0D106 /* UploadClient.swift */; };
-		AA1234567890ABCDEF012345 /* AuthCredential.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB1234567890ABCDEF012345 /* AuthCredential.swift */; };
+		A18C1F8DBC0D66D06E51FBBC /* UnifiedVideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55E87C672225082C66D11C54 /* UnifiedVideoPlayerView.swift */; };
+		AACC541BC3606941D149F07A /* VideoListContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8223635A1767FB779A534DD5 /* VideoListContext.swift */; };
 		B03B449613874E62B20A3200 /* NetworkProgressUploadClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A9BC7C10B6E0CD8A4204EDA /* NetworkProgressUploadClient.swift */; };
 		BECFC6AA8F6FE8DAB3DD8192 /* GigHiveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A0FCB85B83FF6F1C6D5B07B /* GigHiveApp.swift */; };
 		C674A6561A91CCCB666A71E5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E2BD80677E697C313615AB9A /* Assets.xcassets */; };
 		CA12FA5CE81DDA9095DBAF22 /* UploadPayload+GuestUpload.swift in Sources */ = {isa = PBXBuildFile; fileRef = B37F58C5C78FC637B08F272D /* UploadPayload+GuestUpload.swift */; };
 		CE1EB811FCF125460F8EEC41 /* UploadStateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3277F5DA4FFFDD911D801529 /* UploadStateStore.swift */; };
+		D7827EDF39A810FA744562EC /* ThumbnailLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 640CA5A20BD70BF6FE682D89 /* ThumbnailLoader.swift */; };
 		DE2E22F117C7982666FF1CC1 /* TitleHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15373040C6F22CB5C17F42D3 /* TitleHeaderView.swift */; };
 		EA4820199948EC30E4B358D9 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F3075629A234B4E841E5B7 /* SplashView.swift */; };
 		ED7A4DDCFBE42E7831BB0118 /* TUSUploadClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CD335287DEE8683B12C7DD1 /* TUSUploadClient.swift */; };
+		F23728B2DEFDD9AF1A6BC6A2 /* GigHiveTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE4DE95E90CA1E82D9F4407D /* GigHiveTests.swift */; };
 		F60FCD42EE8D260B67BA585A /* GuestUploadSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06508823FA767D58BEA3D2B5 /* GuestUploadSession.swift */; };
 		FA5E96B35E2ADCD8AD38030B /* FinalizeResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83875BADDD06D274A675799E /* FinalizeResponse.swift */; };
 		FF1B8025255AE5963121111A /* UploaderDeleteTokenStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4CBE9129BDB286AF1ACC2064 /* UploaderDeleteTokenStore.swift */; };
-		TL001A0000000000000000001 /* ThumbnailLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = TL002A0000000000000000001 /* ThumbnailLoader.swift */; };
-		UL001A0000000000000000001 /* UnifiedVideoListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = UL002A0000000000000000001 /* UnifiedVideoListView.swift */; };
-		UV001A0000000000000000001 /* UnifiedVideoPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = UV002A0000000000000000001 /* UnifiedVideoPlayerView.swift */; };
-		VC001A0000000000000000001 /* VideoListContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = VC002A0000000000000000001 /* VideoListContext.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		0920291B8CABF02BFAF6FFBA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B1F9BEB8D7FA8DB70FEC59A3 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 740AED8370E2E058EBB54EB1;
+			remoteInfo = GigHive;
+		};
 		4795A854FDCC0BD543FB7CF0 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = B1F9BEB8D7FA8DB70FEC59A3 /* Project object */;
@@ -58,7 +68,7 @@
 			remoteGlobalIDString = 740AED8370E2E058EBB54EB1;
 			remoteInfo = GigHive;
 		};
-		D8289849303E4AF000FC66EE /* PBXContainerItemProxy */ = {
+		599CCCD2F796AC84C56F17AD /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = B1F9BEB8D7FA8DB70FEC59A3 /* Project object */;
 			proxyType = 1;
@@ -83,40 +93,40 @@
 		3F9CF8715060B92B2DB6CE37 /* DatabaseAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseAPIClient.swift; sourceTree = "<group>"; };
 		4277A683C1B980C1C5B228C0 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		441548FCF816523B92FA3A14 /* GuestGalleryAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuestGalleryAPIClient.swift; sourceTree = "<group>"; };
+		44D77E1FCED4A84647662B95 /* GigHiveUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GigHiveUITests.swift; sourceTree = "<group>"; };
 		4A1E2D239BDF9110697BA03F /* MediaResourceLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaResourceLoader.swift; sourceTree = "<group>"; };
 		4CBE9129BDB286AF1ACC2064 /* UploaderDeleteTokenStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploaderDeleteTokenStore.swift; sourceTree = "<group>"; };
+		55E87C672225082C66D11C54 /* UnifiedVideoPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedVideoPlayerView.swift; sourceTree = "<group>"; };
 		593FA484CF10D70E6F624D69 /* GigHiveShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GigHiveShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		5A9BC7C10B6E0CD8A4204EDA /* NetworkProgressUploadClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkProgressUploadClient.swift; sourceTree = "<group>"; };
 		5C2EB7F2D108852520CA7085 /* DatabaseModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DatabaseModels.swift; sourceTree = "<group>"; };
+		640CA5A20BD70BF6FE682D89 /* ThumbnailLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailLoader.swift; sourceTree = "<group>"; };
+		6B4F705B2BA415E0A70C3BD8 /* GigHiveUITestsLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GigHiveUITestsLaunchTests.swift; sourceTree = "<group>"; };
 		7A0FCB85B83FF6F1C6D5B07B /* GigHiveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GigHiveApp.swift; sourceTree = "<group>"; };
+		8223635A1767FB779A534DD5 /* VideoListContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoListContext.swift; sourceTree = "<group>"; };
 		83875BADDD06D274A675799E /* FinalizeResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinalizeResponse.swift; sourceTree = "<group>"; };
 		839DE2678BD36275271EBF1E /* LoggingUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggingUtils.swift; sourceTree = "<group>"; };
+		8598B84ADC5C89D674E1AEE9 /* AuthCredential.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthCredential.swift; sourceTree = "<group>"; };
 		89281475A43AA7EDF94EE3D1 /* UploadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadView.swift; sourceTree = "<group>"; };
 		8BB812D531E316E19AC8653E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		90634783990CCD76E4E308CE /* AppVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppVersion.swift; sourceTree = "<group>"; };
 		A2F3075629A234B4E841E5B7 /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
 		A489F209BDAB477FEC85E098 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		AE061E494CA1EA4D843AA334 /* GigHiveTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GigHiveTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AE94FF1BF6D908B86A2108CC /* PresentationDetentsCompat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresentationDetentsCompat.swift; sourceTree = "<group>"; };
 		B37F58C5C78FC637B08F272D /* UploadPayload+GuestUpload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UploadPayload+GuestUpload.swift"; sourceTree = "<group>"; };
-		BB1234567890ABCDEF012345 /* AuthCredential.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthCredential.swift; sourceTree = "<group>"; };
+		C708EB52B37881CB4BADF7FA /* UnifiedVideoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedVideoListView.swift; sourceTree = "<group>"; };
 		CAC179A7A6931DD8F49D36DA /* PickerBridges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PickerBridges.swift; sourceTree = "<group>"; };
 		CB29F566070702C9A630820E /* ShareHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareHelper.swift; sourceTree = "<group>"; };
 		D10665C7A5AD48621FE5A6B8 /* SettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsStore.swift; sourceTree = "<group>"; };
 		D3055290AEEA5443F286065A /* AppConstants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConstants.swift; sourceTree = "<group>"; };
-		D8289843303E4AF000FC66EE /* GigHiveUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GigHiveUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DAD6C8E3E9BFFAA5BEF103E2 /* AuthSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSession.swift; sourceTree = "<group>"; };
+		DB7B76C2838FEE9E6B9EBDEA /* GigHiveUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GigHiveUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DCB48CD79DA5D49B822B427D /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		E2BD80677E697C313615AB9A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FB3749B35FD5BD871A4F60FA /* MultipartInputStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipartInputStream.swift; sourceTree = "<group>"; };
-		TL002A0000000000000000001 /* ThumbnailLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailLoader.swift; sourceTree = "<group>"; };
-		UL002A0000000000000000001 /* UnifiedVideoListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedVideoListView.swift; sourceTree = "<group>"; };
-		UV002A0000000000000000001 /* UnifiedVideoPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnifiedVideoPlayerView.swift; sourceTree = "<group>"; };
-		VC002A0000000000000000001 /* VideoListContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoListContext.swift; sourceTree = "<group>"; };
+		FE4DE95E90CA1E82D9F4407D /* GigHiveTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GigHiveTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
-
-/* Begin PBXFileSystemSynchronizedRootGroup section */
-		D8289844303E4AF000FC66EE /* GigHiveUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = GigHiveUITests; sourceTree = "<group>"; };
-/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		7093A4C3810E6EFEB3BD856C /* Frameworks */ = {
@@ -124,13 +134,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				149FFB5F82036DA27CB0271B /* TUSKit in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		D8289840303E4AF000FC66EE /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -142,9 +145,19 @@
 			children = (
 				27B7D8F789D32F70CA4F3E6F /* GigHive.app */,
 				593FA484CF10D70E6F624D69 /* GigHiveShare.appex */,
-				D8289843303E4AF000FC66EE /* GigHiveUITests.xctest */,
+				AE061E494CA1EA4D843AA334 /* GigHiveTests.xctest */,
+				DB7B76C2838FEE9E6B9EBDEA /* GigHiveUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		4942363535BEF5904CAEC347 /* GigHiveUITests */ = {
+			isa = PBXGroup;
+			children = (
+				44D77E1FCED4A84647662B95 /* GigHiveUITests.swift */,
+				6B4F705B2BA415E0A70C3BD8 /* GigHiveUITestsLaunchTests.swift */,
+			);
+			path = GigHiveUITests;
 			sourceTree = "<group>";
 		};
 		551655A60FCE4B89DE87FF93 /* ShareExtension */ = {
@@ -162,7 +175,7 @@
 			children = (
 				D3055290AEEA5443F286065A /* AppConstants.swift */,
 				90634783990CCD76E4E308CE /* AppVersion.swift */,
-				BB1234567890ABCDEF012345 /* AuthCredential.swift */,
+				8598B84ADC5C89D674E1AEE9 /* AuthCredential.swift */,
 				DAD6C8E3E9BFFAA5BEF103E2 /* AuthSession.swift */,
 				3F9CF8715060B92B2DB6CE37 /* DatabaseAPIClient.swift */,
 				5C2EB7F2D108852520CA7085 /* DatabaseModels.swift */,
@@ -187,20 +200,28 @@
 				CB29F566070702C9A630820E /* ShareHelper.swift */,
 				A2F3075629A234B4E841E5B7 /* SplashView.swift */,
 				04BF8F1B65BA95BB2142AE1C /* Theme.swift */,
+				640CA5A20BD70BF6FE682D89 /* ThumbnailLoader.swift */,
 				15373040C6F22CB5C17F42D3 /* TitleHeaderView.swift */,
 				1CD335287DEE8683B12C7DD1 /* TUSUploadClient.swift */,
+				C708EB52B37881CB4BADF7FA /* UnifiedVideoListView.swift */,
+				55E87C672225082C66D11C54 /* UnifiedVideoPlayerView.swift */,
 				2782A5D354995ABF69E0D106 /* UploadClient.swift */,
 				4CBE9129BDB286AF1ACC2064 /* UploaderDeleteTokenStore.swift */,
 				B37F58C5C78FC637B08F272D /* UploadPayload+GuestUpload.swift */,
 				3277F5DA4FFFDD911D801529 /* UploadStateStore.swift */,
 				89281475A43AA7EDF94EE3D1 /* UploadView.swift */,
-				VC002A0000000000000000001 /* VideoListContext.swift */,
-				TL002A0000000000000000001 /* ThumbnailLoader.swift */,
-				UV002A0000000000000000001 /* UnifiedVideoPlayerView.swift */,
-				UL002A0000000000000000001 /* UnifiedVideoListView.swift */,
+				8223635A1767FB779A534DD5 /* VideoListContext.swift */,
 			);
 			name = App;
 			path = Sources/App;
+			sourceTree = "<group>";
+		};
+		D298497187A7A8F6EB431C9C /* GigHiveTests */ = {
+			isa = PBXGroup;
+			children = (
+				FE4DE95E90CA1E82D9F4407D /* GigHiveTests.swift */,
+			);
+			path = GigHiveTests;
 			sourceTree = "<group>";
 		};
 		EF3F9E81C200EBB9D290A609 = {
@@ -208,8 +229,9 @@
 			children = (
 				E2BD80677E697C313615AB9A /* Assets.xcassets */,
 				688C093A5F5BE143D3054F19 /* App */,
+				D298497187A7A8F6EB431C9C /* GigHiveTests */,
+				4942363535BEF5904CAEC347 /* GigHiveUITests */,
 				551655A60FCE4B89DE87FF93 /* ShareExtension */,
-				D8289844303E4AF000FC66EE /* GigHiveUITests */,
 				006D390D9432D9646FE3E766 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -217,6 +239,42 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		00F60AC0C90B0E7880EBEB1D /* GigHiveTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A7E5F8D78E2B173CAF2F1B8E /* Build configuration list for PBXNativeTarget "GigHiveTests" */;
+			buildPhases = (
+				52EA17C8BDCD1E64701C75BC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				11B049140A73052C1BE3CCA9 /* PBXTargetDependency */,
+			);
+			name = GigHiveTests;
+			packageProductDependencies = (
+			);
+			productName = GigHiveTests;
+			productReference = AE061E494CA1EA4D843AA334 /* GigHiveTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		35308D92F9E3584C73034460 /* GigHiveUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0B08181B7C020DD9FD5474C3 /* Build configuration list for PBXNativeTarget "GigHiveUITests" */;
+			buildPhases = (
+				9DD1AE97F67C412F81A85839 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				80C3265A526632F1CD68BC0E /* PBXTargetDependency */,
+			);
+			name = GigHiveUITests;
+			packageProductDependencies = (
+			);
+			productName = GigHiveUITests;
+			productReference = DB7B76C2838FEE9E6B9EBDEA /* GigHiveUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		474F2977B888115D9AAE79C9 /* GigHiveShare */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 731DC7336B3A0774BA7E0F53 /* Build configuration list for PBXNativeTarget "GigHiveShare" */;
@@ -255,29 +313,6 @@
 			productReference = 27B7D8F789D32F70CA4F3E6F /* GigHive.app */;
 			productType = "com.apple.product-type.application";
 		};
-		D8289842303E4AF000FC66EE /* GigHiveUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = D828984D303E4AF000FC66EE /* Build configuration list for PBXNativeTarget "GigHiveUITests" */;
-			buildPhases = (
-				D828983F303E4AF000FC66EE /* Sources */,
-				D8289840303E4AF000FC66EE /* Frameworks */,
-				D8289841303E4AF000FC66EE /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				D828984A303E4AF000FC66EE /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				D8289844303E4AF000FC66EE /* GigHiveUITests */,
-			);
-			name = GigHiveUITests;
-			packageProductDependencies = (
-			);
-			productName = GigHiveUITests;
-			productReference = D8289843303E4AF000FC66EE /* GigHiveUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -285,18 +320,16 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
-				LastSwiftUpdateCheck = 2620;
-				LastUpgradeCheck = 2620;
+				LastUpgradeCheck = 2720;
 				TargetAttributes = {
+					35308D92F9E3584C73034460 = {
+						TestTargetID = 740AED8370E2E058EBB54EB1;
+					};
 					474F2977B888115D9AAE79C9 = {
 						ProvisioningStyle = Automatic;
 					};
 					740AED8370E2E058EBB54EB1 = {
 						ProvisioningStyle = Automatic;
-					};
-					D8289842303E4AF000FC66EE = {
-						CreatedOnToolsVersion = 26.2;
-						TestTargetID = 740AED8370E2E058EBB54EB1;
 					};
 				};
 			};
@@ -318,7 +351,8 @@
 			targets = (
 				740AED8370E2E058EBB54EB1 /* GigHive */,
 				474F2977B888115D9AAE79C9 /* GigHiveShare */,
-				D8289842303E4AF000FC66EE /* GigHiveUITests */,
+				00F60AC0C90B0E7880EBEB1D /* GigHiveTests */,
+				35308D92F9E3584C73034460 /* GigHiveUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -333,13 +367,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		D8289841303E4AF000FC66EE /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -349,7 +376,7 @@
 			files = (
 				2AD89F1312ACEBA7C6499D32 /* AppConstants.swift in Sources */,
 				5F78A1BBC102A79495BBB0F6 /* AppVersion.swift in Sources */,
-				AA1234567890ABCDEF012345 /* AuthCredential.swift in Sources */,
+				53E1626B46C536259A153A1A /* AuthCredential.swift in Sources */,
 				5B768C031C7ED840EFDCD34A /* AuthSession.swift in Sources */,
 				00C051439AFB7F39C3B52266 /* DatabaseAPIClient.swift in Sources */,
 				3CF85F5B751987188D075143 /* DatabaseModels.swift in Sources */,
@@ -374,23 +401,33 @@
 				EA4820199948EC30E4B358D9 /* SplashView.swift in Sources */,
 				ED7A4DDCFBE42E7831BB0118 /* TUSUploadClient.swift in Sources */,
 				4CC143BC0546FAE655D2C6DC /* Theme.swift in Sources */,
+				D7827EDF39A810FA744562EC /* ThumbnailLoader.swift in Sources */,
 				DE2E22F117C7982666FF1CC1 /* TitleHeaderView.swift in Sources */,
+				966E9371CB4594ED61D3278E /* UnifiedVideoListView.swift in Sources */,
+				A18C1F8DBC0D66D06E51FBBC /* UnifiedVideoPlayerView.swift in Sources */,
 				9BD9817722A2718FB2D58253 /* UploadClient.swift in Sources */,
 				CA12FA5CE81DDA9095DBAF22 /* UploadPayload+GuestUpload.swift in Sources */,
 				CE1EB811FCF125460F8EEC41 /* UploadStateStore.swift in Sources */,
 				62735CD70A08C4FD885C79FC /* UploadView.swift in Sources */,
 				FF1B8025255AE5963121111A /* UploaderDeleteTokenStore.swift in Sources */,
-				VC001A0000000000000000001 /* VideoListContext.swift in Sources */,
-				TL001A0000000000000000001 /* ThumbnailLoader.swift in Sources */,
-				UV001A0000000000000000001 /* UnifiedVideoPlayerView.swift in Sources */,
-				UL001A0000000000000000001 /* UnifiedVideoListView.swift in Sources */,
+				AACC541BC3606941D149F07A /* VideoListContext.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		D828983F303E4AF000FC66EE /* Sources */ = {
+		52EA17C8BDCD1E64701C75BC /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F23728B2DEFDD9AF1A6BC6A2 /* GigHiveTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9DD1AE97F67C412F81A85839 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				12AECCA467FA6BD52527052D /* GigHiveUITests.swift in Sources */,
+				64377CF731F0D345AAB1423B /* GigHiveUITestsLaunchTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -405,26 +442,49 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		11B049140A73052C1BE3CCA9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 740AED8370E2E058EBB54EB1 /* GigHive */;
+			targetProxy = 0920291B8CABF02BFAF6FFBA /* PBXContainerItemProxy */;
+		};
+		80C3265A526632F1CD68BC0E /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 740AED8370E2E058EBB54EB1 /* GigHive */;
+			targetProxy = 599CCCD2F796AC84C56F17AD /* PBXContainerItemProxy */;
+		};
 		CED300B4583A472EB284D9D3 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 740AED8370E2E058EBB54EB1 /* GigHive */;
 			targetProxy = 4795A854FDCC0BD543FB7CF0 /* PBXContainerItemProxy */;
 		};
-		D828984A303E4AF000FC66EE /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 740AED8370E2E058EBB54EB1 /* GigHive */;
-			targetProxy = D8289849303E4AF000FC66EE /* PBXContainerItemProxy */;
-		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		0BD758329F6014D189C62398 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.gighive.GigHiveTests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GigHive.app/GigHive";
+			};
+			name = Release;
+		};
 		119B551B12CEAEA31523AF7B /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = Configs/GigHiveShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = Sources/ShareExtension/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -438,6 +498,24 @@
 			};
 			name = Release;
 		};
+		28AC2702919D4F388E140AFF /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.gighive.GigHiveTests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GigHive.app/GigHive";
+			};
+			name = Debug;
+		};
 		2EF33044C972FDDD82EF9A02 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -446,14 +524,12 @@
 				CODE_SIGN_ENTITLEMENTS = Configs/GigHive.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = Configs/AppInfo.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.12;
 				PRODUCT_BUNDLE_IDENTIFIER = app.gighive.GigHive;
 				PRODUCT_NAME = GigHive;
 				SDKROOT = iphoneos;
@@ -502,6 +578,7 @@
 				ENABLE_BITCODE = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -516,8 +593,8 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -529,6 +606,42 @@
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
+		};
+		40EEEF21A59A761584DDC16B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.gighive.GigHiveUITests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = GigHive;
+			};
+			name = Debug;
+		};
+		5196BDFC8B7FCBA0D63283F2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.gighive.GigHiveUITests;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = GigHive;
+			};
+			name = Release;
 		};
 		58657F79AE6D89925F8930A2 /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -570,6 +683,7 @@
 				ENABLE_BITCODE = NO;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -578,8 +692,8 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.4;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -597,7 +711,7 @@
 				CODE_SIGN_ENTITLEMENTS = Configs/GigHiveShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				INFOPLIST_FILE = Sources/ShareExtension/Info.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -611,62 +725,6 @@
 			};
 			name = Debug;
 		};
-		D828984B303E4AF000FC66EE /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"DEBUG=1",
-					"$(inherited)",
-				);
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.gighive.GigHiveUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = GigHive;
-			};
-			name = Debug;
-		};
-		D828984C303E4AF000FC66EE /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = app.gighive.GigHiveUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = GigHive;
-				VALIDATE_PRODUCT = YES;
-			};
-			name = Release;
-		};
 		F8CADF19A047AB6B070FDD7D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -675,14 +733,12 @@
 				CODE_SIGN_ENTITLEMENTS = Configs/GigHive.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = Configs/AppInfo.plist;
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.12;
 				PRODUCT_BUNDLE_IDENTIFIER = app.gighive.GigHive;
 				PRODUCT_NAME = GigHive;
 				SDKROOT = iphoneos;
@@ -694,6 +750,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0B08181B7C020DD9FD5474C3 /* Build configuration list for PBXNativeTarget "GigHiveUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				40EEEF21A59A761584DDC16B /* Debug */,
+				5196BDFC8B7FCBA0D63283F2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		30BF1E0EE647DAFBA22468E8 /* Build configuration list for PBXNativeTarget "GigHive" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -712,11 +777,11 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		D828984D303E4AF000FC66EE /* Build configuration list for PBXNativeTarget "GigHiveUITests" */ = {
+		A7E5F8D78E2B173CAF2F1B8E /* Build configuration list for PBXNativeTarget "GigHiveTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				D828984B303E4AF000FC66EE /* Debug */,
-				D828984C303E4AF000FC66EE /* Release */,
+				28AC2702919D4F388E140AFF /* Debug */,
+				0BD758329F6014D189C62398 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

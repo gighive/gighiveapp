@@ -652,7 +652,7 @@ struct UploadView: View {
             )
             .modifier(PresentationDetentsCompat())
         }
-        .onChange(of: fileURL) { newURL in
+        .onChange(of: fileURL) { _, newURL in
             // Handle file selection from Photos picker
             // This runs AFTER picker dismisses, so UI updates work properly
             guard let newURL = newURL else {
@@ -701,7 +701,7 @@ struct UploadView: View {
                 }
             }
         }
-        .onChange(of: pendingLoadError) { message in
+        .onChange(of: pendingLoadError) { _, message in
             guard let message = message else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                 self.alertTitle = "Video Load Failed"
@@ -710,7 +710,7 @@ struct UploadView: View {
                 self.pendingLoadError = nil
             }
         }
-        .onChange(of: pendingFileSizeError) { error in
+        .onChange(of: pendingFileSizeError) { _, error in
             // Trigger alert when file size error is set, with delay to allow picker to fully dismiss
             logWithTimestamp("🔔 [onChange] pendingFileSizeError changed to: \(String(describing: error))")
             guard let error = error else { 
@@ -741,16 +741,16 @@ struct UploadView: View {
                 logWithTimestamp("🔔 [onChange] Cleared pendingFileSizeError")
             }
         }
-        .onChange(of: autogenLabel) { on in if on { label = autoLabel() }; resetCancelledStatus() }
-        .onChange(of: eventDate) { _ in if autogenLabel { label = autoLabel() }; resetCancelledStatus() }
-        .onChange(of: eventType) { newValue in
+        .onChange(of: autogenLabel) { _, on in if on { label = autoLabel() }; resetCancelledStatus() }
+        .onChange(of: eventDate) { _, _ in if autogenLabel { label = autoLabel() }; resetCancelledStatus() }
+        .onChange(of: eventType) { _, newValue in
             // Persist META selection across app launches
             storedEventType = newValue
             resetCancelledStatus()
         }
-        .onChange(of: fileURL) { _ in resetCancelledStatus() }
-        .onChange(of: orgName) { _ in resetCancelledStatus() }
-        .onChange(of: label) { _ in resetCancelledStatus() }
+        .onChange(of: fileURL) { _, _ in resetCancelledStatus() }
+        .onChange(of: orgName) { _, _ in resetCancelledStatus() }
+        .onChange(of: label) { _, _ in resetCancelledStatus() }
         .onAppear {
             // Initialize META picker from the last used value
             eventType = storedEventType

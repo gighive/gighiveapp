@@ -1,4 +1,37 @@
 ***
+releaseNotes20261207.txt
+Changes: upgrade from ios 14.0 to ios 17.0
+
+macbook2025:gighiveapp sodo$ git status
+On branch master
+Your branch is up to date with 'origin/master'.
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   .gitignore
+	new file:   AGENTS.md
+	modified:   CHANGELOG.txt
+	modified:   GigHive/Configs/AppInfo.plist
+	modified:   GigHive/Configs/GigHive.entitlements
+	modified:   GigHive/GigHive.xcodeproj/project.pbxproj
+	modified:   GigHive/GigHive.xcodeproj/xcshareddata/xcschemes/GigHive.xcscheme
+	modified:   GigHive/GigHive.xcodeproj/xcshareddata/xcschemes/GigHiveShare.xcscheme
+	new file:   GigHive/GigHiveTests/GigHiveTests.swift
+	modified:   GigHive/GigHiveUITests/GigHiveUITests.swift
+	modified:   GigHive/Sources/App/FinalizeResponseHandler.swift
+	modified:   GigHive/Sources/App/GuestUploadView.swift
+	modified:   GigHive/Sources/App/NetworkProgressUploadClient.swift
+	modified:   GigHive/Sources/App/PickerBridges.swift
+	modified:   GigHive/Sources/App/SplashView.swift
+	modified:   GigHive/Sources/App/UnifiedVideoListView.swift
+	modified:   GigHive/Sources/App/UnifiedVideoPlayerView.swift
+	modified:   GigHive/Sources/App/UploadClient.swift
+	modified:   GigHive/Sources/App/UploadView.swift
+	modified:   GigHive/project.yml
+	modified:   SKILL.md
+
+
+***
 releaseNotes20260830.txt
 Changes: delete_eligibility
 

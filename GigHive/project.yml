@@ -2,7 +2,7 @@ name: GigHive
 options:
   minimumXcodeGenVersion: 2.38.0
   deploymentTarget:
-    iOS: "14.0"
+    iOS: "17.0"
 packages:
   TUSKit:
     url: https://github.com/tus/TUSKit
@@ -42,14 +42,32 @@ targets:
       SWIFT_VERSION: 5.9
       CODE_SIGN_STYLE: Automatic
       CODE_SIGN_ALLOW_ENTITLEMENTS_MODIFICATION: YES
-      IPHONEOS_DEPLOYMENT_TARGET: 14.0
+      IPHONEOS_DEPLOYMENT_TARGET: 17.0
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     entitlements:
       path: Configs/GigHive.entitlements
     dependencies:
       - package: TUSKit
     scheme:
-      testTargets: []
+      testTargets:
+        - name: GigHiveUITests
+          parallelizable: true
+        - name: GigHiveTests
+      environmentVariables:
+        - variable: GH_TEST_HOST
+          value: dev.gighive.app
+        - variable: GH_TEST_USER
+          value: admin
+        - variable: GH_TEST_PASS
+          value: FILL_IN
+        - variable: GH_TEST_GUEST_NONCE
+          value: FILL_IN
+        - variable: GH_TEST_INSECURE
+          value: "1"
+        - variable: GH_TEST_UPLOADER_USER
+          value: uploader
+        - variable: GH_TEST_UPLOADER_PASS
+          value: FILL_IN
   GigHiveShare:
     type: app-extension
     platform: iOS
@@ -62,7 +80,7 @@ targets:
       PRODUCT_NAME: GigHiveShare
       SWIFT_VERSION: 5.9
       CODE_SIGN_STYLE: Automatic
-      IPHONEOS_DEPLOYMENT_TARGET: 14.0
+      IPHONEOS_DEPLOYMENT_TARGET: 17.0
     entitlements:
       path: Configs/GigHiveShare.entitlements
     dependencies:
@@ -71,6 +89,31 @@ targets:
       INFOPLIST_FILE: Sources/ShareExtension/Info.plist
     scheme:
       testTargets: []
+  GigHiveUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: GigHiveUITests
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: app.gighive.GigHiveUITests
+      GENERATE_INFOPLIST_FILE: YES
+      TEST_TARGET_NAME: GigHive
+      SWIFT_VERSION: 5.0
+      TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - target: GigHive
+  GigHiveTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: GigHiveTests
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: app.gighive.GigHiveTests
+      GENERATE_INFOPLIST_FILE: YES
+      SWIFT_VERSION: 5.0
+      TARGETED_DEVICE_FAMILY: "1,2"
+    dependencies:
+      - target: GigHive
 schemes:
   GigHive:
     build:

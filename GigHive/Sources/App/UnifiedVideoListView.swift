@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 
 // MARK: - Alert enum (file-private)
 
@@ -171,7 +172,7 @@ struct UnifiedVideoListView: View {
                 guard capabilities.canLivePoll, scenePhase == .active else { return }
                 Task { await loadVideos(silent: true) }
             }
-            .onChange(of: scenePhase) { phase in
+            .onChange(of: scenePhase) { _, phase in
                 guard capabilities.canLivePoll, phase == .active else { return }
                 Task { await loadVideos(silent: true) }
             }
@@ -215,23 +216,6 @@ struct UnifiedVideoListView: View {
     private var contentVStack: some View {
         VStack(alignment: .leading, spacing: 16) {
             headerView
-
-            // iOS 14 fallback search bar — only when canSearch and .searchable is not available
-            if capabilities.canSearch {
-                if #unavailable(iOS 15) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundColor(GHTheme.muted)
-                        TextField("Search by band, song, or date", text: $searchText)
-                            .textFieldStyle(PlainTextFieldStyle())
-                            .padding(.vertical, 6)
-                    }
-                    .padding(.horizontal, 10)
-                    .background(Color.secondary.opacity(0.1))
-                    .cornerRadius(8)
-                    .accessibilityIdentifier("unified_list_search_field")
-                }
-            }
 
             if isLoading {
                 HStack(spacing: 12) {

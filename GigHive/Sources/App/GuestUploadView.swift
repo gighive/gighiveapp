@@ -150,7 +150,7 @@ struct GuestUploadView: View {
                                     autocapitalizationType: .words,
                                     autocorrectionType: .default
                                 )
-                                .onChange(of: guestSession.displayName) { value in
+                                .onChange(of: guestSession.displayName) { _, value in
                                     if value.count > 100 {
                                         guestSession.displayName = String(value.prefix(100))
                                     }
@@ -170,7 +170,7 @@ struct GuestUploadView: View {
                                     autocapitalizationType: .sentences,
                                     autocorrectionType: .default
                                 )
-                                .onChange(of: guestSession.clipLabel) { value in
+                                .onChange(of: guestSession.clipLabel) { _, value in
                                     if value.count > 255 {
                                         guestSession.clipLabel = String(value.prefix(255))
                                     }
@@ -327,7 +327,7 @@ struct GuestUploadView: View {
             }
             Task { await validateToken() }
         }
-        .onChange(of: guestSession.rawToken) { _ in
+        .onChange(of: guestSession.rawToken) { _, _ in
             Task { await validateToken() }
         }
         .sheet(isPresented: $showPhotosPicker) {
@@ -526,25 +526,11 @@ struct GuestUploadView: View {
                 // button that always 403s because the authenticated delete endpoint validates
                 // tokens against assets.delete_token_hash, which is set by the authenticated
                 // upload path only. See problem_ios_testing_media_player_unification.md P15.
-                if let nonce = resp.statusNonce, let jobId = resp.uploadJobId {
-                    let eventName = guestSession.eventDetails
-                        .map { "\($0.orgName) — \($0.eventDate)" } ?? "Event"
-                    let record = GuestUploadRecord(
-                        statusNonce: nonce,
-                        uploadJobId: jobId,
-                        eventName: eventName,
-                        submittedAt: Date(),
-                        baseURLString: guestSession.baseURL?.absoluteString ?? "",
-                        approvalStatus: "pending",
-                        lastSeenVideoCount: 0,
-                        viewedUploadJobIds: [],
-                        daysRemaining: nil
-                    )
-                    GuestUploadRecord.upsert(record)
-                    logWithTimestamp("[GuestUpload] GuestUploadRecord upserted: nonce=\(nonce) jobId=\(jobId) baseURL=\(guestSession.baseURL?.absoluteString ?? "nil")")
-                } else {
-                    logWithTimestamp("[GuestUpload] ⚠️ statusNonce or uploadJobId missing — record NOT persisted")
-                }
+                persistGuestUploadRecord(
+                    from: resp,
+                    eventName: guestSession.eventDetails.map { "\($0.orgName) — \($0.eventDate)" } ?? "Event",
+                    baseURLString: guestSession.baseURL?.absoluteString ?? ""
+                )
             } else {
                 logWithTimestamp("[GuestUpload] ⚠️ FinalizeResponse decode failed entirely")
             }

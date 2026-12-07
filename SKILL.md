@@ -17,24 +17,27 @@ This file captures recurring user directions, explicit remember-this items, and 
 
 ## SDLC Environments
 
-Server inventory (`~/scripts/myServers.txt` on pop-os, as of 6/5/26):
+Server inventory (as of 9/27/26):
 
 | FQDN (alias) | IP | Notes |
 |---|---|---|
-| `pop-os` | 192.168.1.235 | Host: custom PC; Ansible controller; unit test runner |
-| `devvm.gighive.internal` (`gighive2`) | 192.168.1.50 | VirtualBox VM hosted on pop-os; Docker host (apacheWebServer, apacheWebServer_tusd, mysqlServer, ai-worker); Ansible host |
+| `macbook2025` | — | MacBook (macOS Sequoia 15.6.1); Ansible controller; unit test runner |
+| `pop-os` | 192.168.1.235 | Host: custom PC (no longer primary dev machine) |
+| `devvm.gighive.internal` (`gighive2`) | 192.168.1.50 | VirtualBox VM hosted on macbook2025; Docker host (apacheWebServer, apacheWebServer_tusd, mysqlServer, ai-worker); Ansible host |
 | `lab.gighive.internal` | 192.168.1.233 | Host: gmktech minipc; Ansible host; VirtualBox install |
-| `labvm.gighive.internal` (`gighive`) | 192.168.1.252 | VirtualBox VM hosted on lab; Docker containers |
-| `staging.gighive.internal` (5TB RAID) | 192.168.1.231 | Host: gmktech minipc; Ansible host; VirtualBox install |
+| `labvm.gighive.internal` (`gighive`) | 192.168.1.252 | virtualbox vm hosted on lab; docker containers |
+| `backup.gighive.internal` (5TB RAID) | 192.168.1.231 | Host: gmktech minipc; Ansible host; VirtualBox install; large backup storage (being separated from staging role) |
 | `stagingvm.gighive.internal` (alias: `gighive.gighive.internal`) | 192.168.1.248 | VirtualBox VM hosted on staging; Docker containers; normal staging install |
+| `staging2.gighive.internal` | 192.168.1.244 | Host: new dedicated staging host; Ansible host; VirtualBox install; replacing staging.gighive.internal as the active staging server |
+| `staging2vm.gighive.internal` | 192.168.1.130 | VirtualBox VM hosted on staging2; Docker containers; inventory: inventory_gighive.yml; Cloudflare for staging.gighive.app and telemetry.gighive.app routes to this IP |
 | `prod.gighive.internal` | 192.168.1.227 | Host: Orange Pi; Docker containers only; no VirtualBox; not an Ansible host |
 
 Key topology notes:
-- **Ansible playbooks are always run from pop-os under the `sodo` user.** Never from the Mac. The playbook command is run in `~/gighive/` on pop-os (e.g. `ansible-playbook -i ansible/inventories/inventory_gighive2.yml ansible/playbooks/site.yml ...`). `repo_root` resolves to `~/gighive/` on pop-os via `playbook_dir | dirname | dirname`.
-- Load tests run **from** pop-os (`~/gighive/load_tests/`) targeting `devvm.gighive.internal`.
-- The monitor script runs **on** `devvm.gighive.internal` (gighive2); deploy via `scp` from pop-os.
-- `~/gighive/` on pop-os is the NFS mount of `/Users/sodo/gighiveapp/gighiveinfra/` on Mac.
-- TSV monitor logs land on gighive2 at `~/load_test_runs/`; Python result logs land on pop-os at `~/gighive/load_tests/load_test_runs/` (visible on Mac via NFS).
+- **Ansible playbooks are always run from macbook2025 under the `sodo` user.** The playbook command is run in `/Users/sodo/gighiveinfra/` on macbook2025 (e.g. `ansible-playbook -i ansible/inventories/inventory_gighive2.yml ansible/playbooks/site.yml ...`). `repo_root` resolves to `/Users/sodo/gighiveinfra` on macbook2025 via `playbook_dir | dirname | dirname`.
+- Load tests run **from** macbook2025 (`/Users/sodo/gighiveinfra/load_tests/`) targeting `devvm.gighive.internal`.
+- The monitor script runs **on** `devvm.gighive.internal` (gighive2); deploy via `scp` from macbook2025.
+- `/Users/sodo/gighiveinfra/` on macbook2025 is the local clone of the gighiveinfra repo.
+- TSV monitor logs land on gighive2 at `~/load_test_runs/`; Python result logs land on macbook2025 at `/Users/sodo/gighiveinfra/load_tests/load_test_runs/`.
 
 ## MCP Server Environments
 
@@ -161,6 +164,10 @@ Rules learned from hard failures during implementation. Each rule has a document
 
 Before implementing any fix or new code in PHP, Ansible, Swift, or any other language, inspect existing working code in the same file or role for the pattern already in use (auth handling, command invocation, quoting, module choice, error handling). New code must match that pattern exactly unless there is a documented reason to deviate. Do not introduce a new pattern when a working one already exists in the codebase.
 
+### General — Reuse existing UI components and named elements verbatim if it makes logical sense
+
+Before implementing any user-visible element — success banners, error divs, progress indicators, helper function calls, CSS classes, or message wording — grep the same file for an existing implementation of that element. If one exists, copy and adapt it exactly: same class names, same inline styles, same helper functions (`fmtBytes`, `fmtElapsed`, `esc`, etc.), same `\u2014` separators. Do not write a new version from scratch when an accepted, working instance is already present. This applies to JavaScript, PHP, and HTML/CSS alike. The `alert-ok` div pattern in `admin_system.php` is a canonical example: it has a defined structure (`+=`, `style="margin-top:.75rem"`, named helpers) that must be reused whenever a success banner is added anywhere in that file.
+
 ### General — Every solution must have a test
 
 Any fix or new feature documented in a `problem_*.md`, `feature_*.md`, `pr_*.md`, or `refactor_*.md` doc MUST include one or more corresponding tests in `post_build_checks/tasks/main.yml` or the most appropriate Ansible role. A solution without a test is incomplete and must not be marked done. Tests must be permanent (not one-shot), tagged `[smoke]` at minimum, and must exercise the specific behavior the fix addresses.
@@ -173,7 +180,7 @@ Before assigning any T-number in a new doc, verify it does not conflict with res
 
 ### General — iOS changes require iOS tests following `testing_ios.md`
 
-Any `refactor_*.md`, `pr_*.md`, `problem_*.md`, or `feature_*.md` doc that involves changes to iOS source files (`GigHive/Sources/App/` or any Swift file in the `gighiveapp` repo) MUST include corresponding iOS tests in the doc's `## Tests` section. Those tests must follow the format and methodology defined in `gighiveinfra/docs/testing_ios.md` exactly:
+Any `refactor_*.md`, `pr_*.md`, `problem_*.md`, or `feature_*.md` doc that involves changes to iOS source files (`GigHive/Sources/App/` or any Swift file in the `gighiveapp` repo) MUST include corresponding iOS tests in the doc's `## Tests` section. Those tests must follow the format and methodology defined in `gighiveinfra/docs/reference/testing_ios.md` exactly:
 
 - Sequential test numbers continuing from the last number in `testing_ios.md`'s "What is tested" list
 - First-person "I will…" phrasing for the numbered description in the "What is tested" list
@@ -287,36 +294,37 @@ Before marking a constructor-signature refactor complete:
 
 ---
 
-## Post-Plan Review Ritual
+## Post-Plan Review Ritual (PPRR)
 
 After any implementation plan document (feature, PR, problem, process, refactor, or other) is
 drafted, always perform the following checks before presenting it as final:
 
-1. **Logic correctness** — Trace every conditional and state transition. Check for edge cases
+1. **Implementation step index** — If the document under review has steps to be implemented, those steps must be outlined as concise, one-line statements in a numbered list with an open checkbox before each number (e.g. `- [ ] **Step 1**`), so the list can serve as a trackable checklist against what eventually gets implemented. Detailed implementation steps must appear later in the document, and the index entries must match them one-for-one.
+2. **Logic correctness** — Trace every conditional and state transition. Check for edge cases
    that break stated invariants (e.g., a guard that locks a legitimate user out, a condition
    that evaluates incorrectly on first render, a race condition between async operations).
-2. **Internal consistency** — Verify that section names, referenced symbols, file paths, and
+3. **Internal consistency** — Verify that section names, referenced symbols, file paths, and
    stated behaviors are consistent throughout. Confirm the Testing Checklist covers all code
    paths described in the implementation. Confirm section order follows the SKILL.md format for
    the doc type (feature, refactor, problem, PR).
-3. **Coding best practices** — Swift: no force unwraps (RSPEC-6426), no side effects in
+4. **Coding best practices** — Swift: no force unwraps (RSPEC-6426), no side effects in
    `@ViewBuilder` bodies, computed properties on `View` structs are cheap. PHP: PDO prepared
    statements only, correct `http_response_code` + `exit`, proper try/catch error handling.
    Any new feature or fix must come bundled with tests so the feature or fix can be validated.
    Normally we do this in either post_build_checks or validate_app ansible roles.
-4. **Secure coding practices** — No credentials, tokens, or secrets in source code. Sensitive
+5. **Secure coding practices** — No credentials, tokens, or secrets in source code. Sensitive
    data hashed before DB queries (e.g., `hash('sha256', $nonce)`). Input validated before DB
    access. Access control verified before data is returned.
-5. **SonarQube violations** — Flag RSPEC-6426 (force unwrap / null dereference), RSPEC-3776
+6. **SonarQube violations** — Flag RSPEC-6426 (force unwrap / null dereference), RSPEC-3776
    (cognitive complexity), RSPEC-2635 (sensitive data in SQL), RSPEC-107 (too many parameters).
    Document findings in a "SonarQube / Best-Practice Notes" subsection inside the implementation
    section of the plan doc.
-6. **Brittle coding practices** — Scan for duplicated regexes, duplicated auth-resolution logic,
+7. **Brittle coding practices** — Scan for duplicated regexes, duplicated auth-resolution logic,
    repeated validation branches, magic strings, and copy-pasted query fragments that should be
    abstracted into one authoritative helper or shared function. Prefer consistent, centralized
    validation/parsing paths over endpoint-by-endpoint inline logic.
-6a. **Hardcoded path strings** — Search the changed files (and any file in the same role or subsystem) for hardcoded filesystem paths, container paths, URL prefixes, and directory names that should instead come from a group_var, env var, or PHP constant. A hardcoded path is any string literal that encodes a deployment-specific location, e.g. `/var/www/html/video`, `/home/ubuntu/audio`, `/tmp/tus-staging`, `/var/log/probe_job.log`. For each one found: (a) identify the authoritative variable or constant that should provide the value, (b) flag it in the plan doc, and (c) require that the implementation uses the variable/constant instead of the literal. Do not approve a plan as final if it introduces new hardcoded paths or leaves existing ones unresolved.
-7. **Ansible best practices** (when applicable) — All variables in `group_vars`, not hardcoded.
+7a. **Hardcoded path strings** — Search the changed files (and any file in the same role or subsystem) for hardcoded filesystem paths, container paths, URL prefixes, and directory names that should instead come from a group_var, env var, or PHP constant. A hardcoded path is any string literal that encodes a deployment-specific location, e.g. `/var/www/html/video`, `/home/ubuntu/audio`, `/tmp/tus-staging`, `/var/log/probe_job.log`. For each one found: (a) identify the authoritative variable or constant that should provide the value, (b) flag it in the plan doc, and (c) require that the implementation uses the variable/constant instead of the literal. Do not approve a plan as final if it introduces new hardcoded paths or leaves existing ones unresolved.
+8. **Ansible best practices** (when applicable) — All variables in `group_vars`, not hardcoded.
    Idempotent tasks. `become: yes` only where required. Secrets via Vault or env, never
    plaintext. Smoke tests updated when schema or config changes. Do not use `shell` or `command`
    modules where a proper Ansible module exists — prefer non-brittle standard modules (e.g.,
@@ -326,27 +334,27 @@ drafted, always perform the following checks before presenting it as final:
    using the `uri` module — pattern: unauthenticated `GET /path → status_code: 401`. This proves
    the file landed in the webroot after deploy and is htpasswd-protected. Two tasks per endpoint
    are sufficient; no credentials, no request body, non-destructive on every run.
-8. **Completeness check** — Ask: is there anything missing from this plan? Look for unstated
+9. **Completeness check** — Ask: is there anything missing from this plan? Look for unstated
    prerequisites, omitted edge cases, steps assumed but not written down, and follow-on work
    that would block a clean ship if left unaddressed.
-8a. **Follow-on task review** — For every task listed as a follow-on item (i.e., not explicitly
+9a. **Follow-on task review** — For every task listed as a follow-on item (i.e., not explicitly
    scoped into the current implementation), evaluate whether it can reasonably be included in
    the current change window. No deferral by default — if a follow-on task is small enough,
    low-risk enough, or tightly coupled enough to be done now, include it in the current plan.
    Only defer what genuinely cannot be done now, and state the concrete reason why.
-9. **Code snippet depth** — Is there enough detail in the code snippets laid out or do we need
+10. **Code snippet depth** — Is there enough detail in the code snippets laid out or do we need
    a deeper dive?
-10. **Final concerns** — Any last concerns, glaring errors or items missing from the implementation plan?
-11. **MySQL 8.4 compatibility** — Double-check that all SQL is compatible with MySQL 8.4.
-12. **DDL → create_media_db.sql + live ALTER/CREATE command** — For any schema change requiring DDL, does the plan include both: (a) an update to `create_media_db.sql` so new environments get the schema from first bootstrap, and (b) the exact live SQL command to apply the same change on existing environments via `docker exec -i mysqlServer ...` against the MySQL container?
-13. **Timing issues** — Are there any timing issues with the plan? (e.g., deployment ordering, race conditions, dependent services, DDL before code, backend before client release)
-14. **Code reuse** — Are there any opportunities to reuse code already written for this implementation?
-15. **Full execution trace** — Do a full final trace of every execution path: normal flow, error flow, recovery/reconnect flow, and any race conditions or timing edge cases. Confirm each path reaches a clean terminal state with no locked UI, no double-execution, and no leaked flags or storage keys.
-16. **Resiliency, security, and operability** — Across three lenses:
+11. **Final concerns** — Any last concerns, glaring errors or items missing from the implementation plan?
+12. **MySQL 8.4 compatibility** — Double-check that all SQL is compatible with MySQL 8.4.
+13. **DDL → create_media_db.sql + live ALTER/CREATE command** — For any schema change requiring DDL, does the plan include both: (a) an update to `create_media_db.sql` so new environments get the schema from first bootstrap, and (b) the exact live SQL command to apply the same change on existing environments via `docker exec -i mysqlServer ...` against the MySQL container?
+14. **Timing issues** — Are there any timing issues with the plan? (e.g., deployment ordering, race conditions, dependent services, DDL before code, backend before client release)
+15. **Code reuse** — Are there any opportunities to reuse code already written for this implementation?
+16. **Full execution trace** — Do a full final trace of every execution path: normal flow, error flow, recovery/reconnect flow, and any race conditions or timing edge cases. Confirm each path reaches a clean terminal state with no locked UI, no double-execution, and no leaked flags or storage keys.
+17. **Resiliency, security, and operability** — Across three lenses:
     - **Resiliency:** Are there single points of failure with no recovery path? Missing health checks? Queues or tables that grow unbounded without a cleanup mechanism? Failure modes that silently succeed but corrupt state (e.g., partial writes, orphaned resources)?
     - **Security:** Are there attack surfaces not yet addressed — rate limiting gaps, input validation that fires too late (after data is already received), privilege escalation paths, predictable identifiers, or modsecurity/WAF rules that must be updated for new endpoints?
     - **Operability:** Is there enough observability to diagnose failures in production (structured logging, metrics, queue depth monitoring)? Are there missing admin tools, unclear runbooks, or operational states (e.g., stuck jobs, orphan blobs, log file growth) that would be difficult to detect or recover from without prior planning?
-17. **Jekyll / Liquid syntax safety** — Scan every markdown doc produced or modified by the plan for two classes of Liquid syntax error. Jekyll parses Liquid **before** it processes Markdown, so fenced code blocks (` ``` `) offer **no protection** — Liquid tags inside a code block are still executed.
+18. **Jekyll / Liquid syntax safety** — Scan every markdown doc produced or modified by the plan for two classes of Liquid syntax error. Jekyll parses Liquid **before** it processes Markdown, so fenced code blocks (` ``` `) offer **no protection** — Liquid tags inside a code block are still executed.
 
     **Error class 1 — unprotected `{{ }}` variable tags** (e.g. `{{ my_var }}`): throws `Liquid syntax error: Variable '...' was not properly terminated`.
     - **In prose / inline code**: wrap with `{% raw %}...{% endraw %}` inline, e.g. `` `{% raw %}{{ my_var }}{% endraw %}` ``.
@@ -398,6 +406,12 @@ drafted, always perform the following checks before presenting it as final:
     ```
 
     Any line printed by this script is unprotected and must be fixed using the appropriate pattern above before the doc is committed.
+
+19. **Tests** — The plan MUST have tests defined for any new functionality. Tests are not optional and a plan without them is incomplete. Assign tests to the appropriate role based on what is being tested:
+    - **Infrastructure / server-side behavior** → `post_build_checks` or `validate_app` Ansible roles.
+    - **iOS** → follow the methodology in `testing_ios.md` exactly (sequential T-numbers, `testPhaseName_Behaviour` naming, correct target file).
+    - **Upload flows** → `upload_tests` Ansible role.
+    - **Admin GUI interactions** → `playwright_admin_tests` Ansible role.
 
 ## Documentation Playbook
 
@@ -513,6 +527,7 @@ drafted, always perform the following checks before presenting it as final:
 - State the Decision early and unambiguously; do not let analysis sections downstream look like open questions.
 - SonarQube and best-practice notes belong inside the implementation section, scoped per subsystem (PHP, Swift, etc.).
 - Follow-on tasks get their own subsection in Progress, not in the main plan body.
+- **Progress — Remaining item format**: every item under `### Remaining — This Feature` and `### Remaining — Follow-on Tasks` must use the same checkbox format as the Implementation Checklist: `- [ ] **Phase N, Step N** — one-line description`. Mark completed items `- [x]`. This makes Progress directly usable as a live tracking list without reformatting.
 
 - **DDL in implementation docs**
 - Whenever an implementation doc (`feature_*.md`, `pr_*.md`, `problem_*.md`, `refactor_*.md`, etc.) includes any DDL that changes schema on an existing environment (`ALTER TABLE`, `CREATE TABLE`, `CREATE INDEX`, `DROP INDEX`, etc.), always do both:
@@ -535,9 +550,9 @@ docker exec -i mysqlServer bash -c 'mysql -u root -p"$MYSQL_ROOT_PASSWORD" media
 
 ## Project-Specific Preferences
 
-- Code for **iPhone 12 Pro** as the baseline device unless told otherwise. Do not assume any hardware or OS capability newer than iPhone 12 Pro / iOS 14.
-- The GigHive iOS app minimum deployment target is **iOS 14.0** (Xcode project confirmed). Never introduce a SwiftUI or UIKit API that requires iOS 15+, 16+, or later without an explicit `@available` guard or explicit user approval.
-- **iOS 14 SwiftUI compatibility pitfalls to remember:**
+- The user's device is **iPhone 18 Pro**; the app's hardware floor is iPhone XR/XS (iOS 17 minimum). Do not assume any hardware or OS capability newer than the iOS 17 deployment target.
+- The GigHive iOS app minimum deployment target is **iOS 17.0** (set via `GigHive/project.yml` → XcodeGen; never edit the deployment target in the Xcode GUI, it gets overwritten on regen). Never introduce a SwiftUI or UIKit API that requires iOS 18+ without an explicit `@available` guard or explicit user approval.
+- **SwiftUI API availability reference (all of the following are usable directly at the iOS 17 target — the workarounds shown apply only if the target is ever lowered):**
   - `View.bold()` and `View.fontWeight(_:)` are **iOS 16+**. Use `Text.bold()` (iOS 13+) directly on a `Text` value, or bake weight into `Font.system(size:weight:)`.
   - `Font.bold()` / `Font.weight(_:)` instance methods are **iOS 16+**. Use `Font.system(size:weight:)` instead.
   - `.confirmationDialog` is **iOS 15+**; use `.alert` for iOS 14.

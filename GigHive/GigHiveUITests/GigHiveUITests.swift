@@ -80,6 +80,7 @@ final class GigHiveUITests: XCTestCase {
         fill("login_server_field", with: host)
         fill("login_username_field", with: user)
         fillSecure("login_password_field", with: pass)
+        dismissInterrupts()
         app.buttons["login_sign_in_button"].tap()
     }
 
@@ -139,9 +140,33 @@ final class GigHiveUITests: XCTestCase {
     private func fill(_ identifier: String, with text: String) {
         let field = app.textFields[identifier]
         XCTAssert(field.waitForExistence(timeout: 4), "Field '\(identifier)' not found")
+        dismissInterrupts()
         field.tap()
         Thread.sleep(forTimeInterval: 0.4)  // wait for keyboard to appear
         clearAndType(field, text: text)
+    }
+
+    /// Dismisses anything that intercepts app interaction before a field tap.
+    /// Covered elements report isHittable=false; tap() on them silently no-ops,
+    /// and the following typeText fails with "Neither element nor any descendant
+    /// has keyboard focus".
+    /// 1. System sheets — iOS AutoFill 'Save Password?' appears after typing in
+    ///    the secure field and covers the mid-screen (seen on iOS 27.2 sim).
+    /// 2. The software keyboard — its top edge can cover lower form fields.
+    private func dismissInterrupts() {
+        let notNow = app.buttons["Not Now"]
+        if notNow.exists {
+            notNow.tap()
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        guard app.keyboards.firstMatch.exists else { return }
+        // 'Hide Keyboard' is the app's own form button; swipeDown is the
+        // fallback via the view's drag-to-resign gesture.
+        let hideButton = app.buttons["Hide Keyboard"]
+        if hideButton.exists { hideButton.tap() } else { app.swipeDown() }
+        for _ in 0..<20 where app.keyboards.firstMatch.exists {
+            Thread.sleep(forTimeInterval: 0.1)
+        }
     }
 
     /// Scrolls the splash scroll view gently then taps a button that may be below the fold.
@@ -161,6 +186,7 @@ final class GigHiveUITests: XCTestCase {
     private func fillSecure(_ identifier: String, with text: String) {
         let field = app.secureTextFields[identifier]
         XCTAssert(field.waitForExistence(timeout: 4), "Secure field '\(identifier)' not found")
+        dismissInterrupts()
         field.tap()
         clearAndType(field, text: text)
     }
@@ -169,6 +195,10 @@ final class GigHiveUITests: XCTestCase {
     private func clearAndType(_ element: XCUIElement, text: String) {
         // Triple-tap selects all text reliably on iOS simulator
         element.tap(withNumberOfTaps: 3, numberOfTouches: 1)
+        // Wait for the keyboard before synthesizing key events — typeText fails
+        // if it fires during slide-in. (element.hasFocus does not report
+        // keyboard focus on iOS 27.2, so keyboard presence is the proxy.)
+        _ = app.keyboards.firstMatch.waitForExistence(timeout: 4)
         // Small pause for selection to appear
         Thread.sleep(forTimeInterval: 0.3)
         // If there is selected text, typing replaces it; if not (empty field), it just appends
@@ -791,7 +821,7 @@ final class GigHiveUITests: XCTestCase {
     /// required to target the specific card that is most likely to be visible first.
     @MainActor
     func testAuthDeleteConfirmDialogAppears() throws {
-        try requireCredentials()
+        _ = try requireCredentials()
 
         // Do not inject token — Phase 5: visibility is server-driven, not token-driven.
         try launchAuthListWithToken(injectToken: false)
@@ -934,8 +964,8 @@ final class GigHiveUITests: XCTestCase {
 
     // MARK: - Phase 5 — Unit Tests (GigHiveTests target)
     // Tests 31 and 32 (testDelEligMissingCanDeleteDecodesAsFalse and
-    // testDelEligGuestUploadDoesNotWriteTokenStore) are pure unit tests that require
-    // @testable import GigHive. They belong in a GigHiveTests unit-test target
-    // (XCTest, not XCUITest). The GigHiveTests target does not yet exist in project.yml.
-    // Add the target via XcodeGen and re-generate the Xcode project before implementing.
+    // testDelEligGuestUploadDoesNotWriteTokenStore) are pure unit tests requiring
+    // @testable import GigHive. They live in the GigHiveTests unit-test target
+    // (XCTest, not XCUITest) at GigHiveTests/GigHiveTests.swift — declared in
+    // project.yml and wired into the GigHive scheme testTargets.
 }

@@ -181,7 +181,7 @@ extension NetworkProgressUploadClient: URLSessionTaskDelegate {
             logWithTimestamp("❌ Error details: \(error)")
             if let urlError = error as? URLError {
                 logWithTimestamp("❌ URLError code: \(urlError.code.rawValue) - \(urlError.code)")
-                logWithTimestamp("❌ URLError failureURLString: \(urlError.failureURLString ?? "none")")
+                logWithTimestamp("❌ URLError failingURL: \(urlError.failingURL?.absoluteString ?? "none")")
             }
         }
         logWithTimestamp("🏁 Response: \(task.response.debugDescription)")
