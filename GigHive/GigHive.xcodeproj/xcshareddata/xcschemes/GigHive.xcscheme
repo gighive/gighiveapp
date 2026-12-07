@@ -54,7 +54,7 @@
          </EnvironmentVariable>
          <EnvironmentVariable
             key = "GH_TEST_GUEST_NONCE"
-            value = "z-B-Cx56z7qcmvP4yZWApZWwpYm7AXiu"
+            value = "FILL_IN"
             isEnabled = "YES">
          </EnvironmentVariable>
          <EnvironmentVariable
@@ -69,12 +69,12 @@
          </EnvironmentVariable>
          <EnvironmentVariable
             key = "GH_TEST_UPLOADER_PASS"
-            value = "secretuploader"
+            value = "FILL_IN"
             isEnabled = "YES">
          </EnvironmentVariable>
          <EnvironmentVariable
             key = "GH_TEST_GUEST_JOB_ID"
-            value = "3"
+            value = "FILL_IN"
             isEnabled = "YES">
          </EnvironmentVariable>
       </EnvironmentVariables>
