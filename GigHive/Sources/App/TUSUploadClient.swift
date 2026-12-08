@@ -34,17 +34,14 @@ final class TUSUploadClient {
             completion(mutated)
         }
         if allowInsecure {
-            // DEPRECATED INIT INTENTIONAL: TUSKit's preferred init(server:sessionIdentifier:sessionConfiguration:...)
-            // constructs its own URLSession internally and does not accept a delegate, so InsecureTrustDelegate
-            // cannot be injected through it. The deprecated session:-based init is the only way to supply a
-            // custom URLSessionDelegate for TLS bypass on local dev instances.
-            // Refactor when TUSKit exposes a sessionDelegate: parameter on the sessionConfiguration: init,
-            // or when local dev servers are provisioned with a trusted certificate.
-            // See: gighiveinfra/docs/refactor_iphone_tuskit_inject_deprecation.md
+            // session: init required (not sessionConfiguration:): the sessionConfiguration: init
+            // constructs its own URLSession internally and cannot accept InsecureTrustDelegate for
+            // TLS bypass on local dev instances. This session: overload is non-deprecated; it derives
+            // sessionIdentifier from session.configuration.identifier (empty here) — unused by the app.
+            // See: gighiveinfra/docs/reference/refactor_iphone_tuskit_inject_deprecation.md
             let session = URLSession(configuration: cfg, delegate: InsecureTrustDelegate.shared, delegateQueue: nil)
             self.tusClient = try TUSClient(
                 server: tusBaseURL,
-                sessionIdentifier: "GigHiveTUS",
                 storageDirectory: URL(string: "TUS"),
                 session: session,
                 chunkSize: chunkSize,

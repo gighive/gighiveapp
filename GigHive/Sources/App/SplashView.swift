@@ -16,6 +16,7 @@ struct SplashView: View {
     @State private var newVideoNonces: Set<String> = []
     @State private var showRejectionAlert = false
     @State private var rejectedEventName: String?
+    @State private var lastPollAt: Date?
 
     @Environment(\.scenePhase) private var scenePhase
     private static let splashPollInterval: Double = 60
@@ -435,6 +436,9 @@ struct SplashView: View {
 
     @MainActor
     private func pollGuestRecords() async {
+        // Skip when a poll ran <2s ago (onAppear + scenePhase .active both fire at launch).
+        if let lastPollAt, Date().timeIntervalSince(lastPollAt) < 2 { return }
+        lastPollAt = Date()
         var records = GuestUploadRecord.load()
         logWithTimestamp("[Splash] pollGuestRecords: found \(records.count) stored record(s)")
         for r in records {

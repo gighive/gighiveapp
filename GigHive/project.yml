@@ -24,6 +24,8 @@ targets:
     info:
       path: Configs/AppInfo.plist
       properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchStoryboardName: LaunchScreen
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -34,8 +36,11 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        UIStatusBarStyle: UIStatusBarStyleDefault
-        UIViewControllerBasedStatusBarAppearance: false
+        NSAppTransportSecurity:
+          NSExceptionDomains:
+            devvm.gighive.internal:
+              NSExceptionAllowsInsecureHTTPLoads: true
+              NSIncludesSubdomains: true
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: app.gighive.GigHive
       PRODUCT_NAME: GigHive
@@ -46,6 +51,17 @@ targets:
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     entitlements:
       path: Configs/GigHive.entitlements
+      properties:
+        com.apple.developer.associated-domains:
+          - applinks:dev.gighive.app
+          - applinks:dev.gighive.app?mode=developer
+          - applinks:unclegreen.gighive.app
+          - applinks:unclegreen.gighive.app?mode=developer
+          - applinks:lab.gighive.app
+          - applinks:lab.gighive.app?mode=developer
+          - applinks:staging.gighive.app
+          - applinks:staging.gighive.app?mode=developer
+          - applinks:gighive2.gighive.internal?mode=developer
     dependencies:
       - package: TUSKit
     scheme:
@@ -124,4 +140,4 @@ settings:
   base:
     ENABLE_BITCODE: NO
     CURRENT_PROJECT_VERSION: 1
-    MARKETING_VERSION: 1.0
+    MARKETING_VERSION: 1.0.14

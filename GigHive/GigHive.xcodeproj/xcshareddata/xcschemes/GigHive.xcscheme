@@ -72,11 +72,6 @@
             value = "FILL_IN"
             isEnabled = "YES">
          </EnvironmentVariable>
-         <EnvironmentVariable
-            key = "GH_TEST_GUEST_JOB_ID"
-            value = "FILL_IN"
-            isEnabled = "YES">
-         </EnvironmentVariable>
       </EnvironmentVariables>
       <Testables>
          <TestableReference

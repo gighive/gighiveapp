@@ -1,5 +1,11 @@
 ***
 releaseNotes20261207.txt
+Changes: minor error message fixes
+
+
+
+***
+releaseNotes20261207.txt
 Changes: upgrade from ios 14.0 to ios 17.0
 
 macbook2025:gighiveapp sodo$ git status
