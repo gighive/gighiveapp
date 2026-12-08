@@ -39,24 +39,12 @@ struct GigHiveApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                if #available(iOS 16.0, *) {
-                    NavigationStack {
-                        SplashView()
-                    }
-                    .environmentObject(session)
-                    .environmentObject(uploadState)
-                    .environmentObject(guestSession)
-                } else {
-                    NavigationView {
-                        SplashView()
-                    }
-                    .environmentObject(session)
-                    .environmentObject(uploadState)
-                    .environmentObject(guestSession)
-                    .navigationViewStyle(StackNavigationViewStyle())
-                }
+            NavigationStack {
+                SplashView()
             }
+            .environmentObject(session)
+            .environmentObject(uploadState)
+            .environmentObject(guestSession)
             .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                 guard let url = activity.webpageURL else {
                     logWithTimestamp("[onContinueUserActivity] BAIL: webpageURL is nil")

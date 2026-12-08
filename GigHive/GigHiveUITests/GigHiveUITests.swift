@@ -481,6 +481,31 @@ final class GigHiveUITests: XCTestCase {
         return (nonce, host)
     }
 
+    /// The player screen root element — `unified_player_screen` is applied to the
+    /// video fullScreenCover content and the pushed audio screen alike.
+    private func playerScreen() -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "unified_player_screen").firstMatch
+    }
+
+    /// The dismissal affordance for the open player.
+    /// Video (AVKit fullscreen in a cover): the system ⌄/Done control while the
+    /// fullscreen presentation is active; `unified_player_back` is the app's
+    /// fallback button (covered by the fullscreen UI during normal playback,
+    /// so only tappable if fullscreen never engaged or failed).
+    /// Audio (pushed screen): the navigation bar back button.
+    /// The custom `unified_player_close_button` was removed in Phase 6 — do not query it.
+    private func playerDismissControl() -> XCUIElement {
+        let modalDismiss = app.buttons.matching(NSPredicate(
+            format: "identifier CONTAINS[c] 'done' OR label CONTAINS[c] 'done' OR identifier CONTAINS[c] 'dismiss'"
+        )).firstMatch
+        if modalDismiss.waitForExistence(timeout: 5) { return modalDismiss }
+        let coverBack = app.buttons["unified_player_back"]
+        if coverBack.waitForExistence(timeout: 3) { return coverBack }
+        let backButton = app.navigationBars.buttons.element(boundBy: 0)
+        _ = backButton.waitForExistence(timeout: 10)
+        return backButton
+    }
+
     /// Navigates the splash screen to the guest gallery for the given nonce.
     /// The app must already be launched with --uitesting. This helper drives the
     /// normal guest entry point (same path a real user would take from splash).
@@ -502,8 +527,9 @@ final class GigHiveUITests: XCTestCase {
         galleryRow.tap()
     }
 
-    /// Tapping a guest gallery video card opens UnifiedVideoPlayerView.
-    /// Verifies that unified_player_close_button is visible in the player nav bar.
+    /// Tapping a guest gallery video card opens the player.
+    /// Verifies that unified_player_screen is present — the modal cover for video
+    /// files or the pushed screen for audio files (Phase 6).
     @MainActor
     func testGuestPlayerOpensFromGallery() throws {
         try launchGuestList()
@@ -513,32 +539,34 @@ final class GigHiveUITests: XCTestCase {
         XCTAssert(cell.waitForExistence(timeout: 20), "No video cell found in guest gallery")
         cell.tap()
 
-        // UnifiedVideoPlayerView should be pushed; Close button must be visible
-        let closeButton = app.buttons["unified_player_close_button"]
+        // Player screen should be open
         XCTAssert(
-            closeButton.waitForExistence(timeout: 10),
-            "unified_player_close_button not found — UnifiedVideoPlayerView may not have been pushed"
+            playerScreen().waitForExistence(timeout: 10),
+            "unified_player_screen not found — player may not have opened"
         )
     }
 
-    /// Tapping Close on the guest player dismisses it and returns to the gallery list.
-    /// Verifies no stuck screens by checking the close button is gone.
+    /// Dismissing the guest player via the system affordance (AVKit ⌄ for video,
+    /// nav-bar back for audio) returns to the gallery list with no stuck screens.
     @MainActor
-    func testGuestPlayerCloseButtonDismisses() throws {
+    func testGuestPlayerSystemDismissReturnsToList() throws {
         try launchGuestList()
 
         let cell = app.buttons.matching(NSPredicate(format: "identifier == 'unified_list_video_cell' OR label CONTAINS 'play'")).firstMatch
         XCTAssert(cell.waitForExistence(timeout: 20), "No video cell found in guest gallery")
         cell.tap()
 
-        let closeButton = app.buttons["unified_player_close_button"]
-        XCTAssert(closeButton.waitForExistence(timeout: 10), "Close button not found after opening player")
-        closeButton.tap()
+        XCTAssert(playerScreen().waitForExistence(timeout: 10), "Player screen not found after opening player")
+        playerDismissControl().tap()
 
-        // Close button must be gone — confirms the player was dismissed cleanly
+        // Player screen must be gone and the list restored
         XCTAssertFalse(
-            closeButton.waitForExistence(timeout: 5),
-            "Close button still visible after tapping Close — player may not have dismissed"
+            playerScreen().waitForExistence(timeout: 5),
+            "Player screen still present after dismiss — player may not have closed"
+        )
+        XCTAssert(
+            cell.waitForExistence(timeout: 10),
+            "unified_list_video_cell not found after dismiss — did not return to the list"
         )
     }
 
@@ -579,32 +607,36 @@ final class GigHiveUITests: XCTestCase {
         try autoLogin()
         try navigateToPlayer()
 
-        // unified_player_close_button is a reliable signal UnifiedVideoPlayerView was pushed.
-        let closeButton = app.buttons["unified_player_close_button"]
+        // unified_player_screen is a reliable signal the player opened.
         XCTAssert(
-            closeButton.waitForExistence(timeout: 15),
-            "unified_player_close_button not found — UnifiedVideoPlayerView may not have been pushed for authenticated path"
+            playerScreen().waitForExistence(timeout: 15),
+            "unified_player_screen not found — player may not have opened for authenticated path"
         )
     }
 
-    // MARK: - Authenticated player — close / dismiss
+    // MARK: - Authenticated player — dismiss
 
-    /// Tapping Close on the authenticated player returns to the database detail view.
-    /// Uses --uitest-auto-login (no keyboard) so window overlay does not block navigation.
+    /// Dismissing the authenticated player via the system affordance returns to the
+    /// unified list. Uses --uitest-auto-login (no keyboard) so window overlay does
+    /// not block navigation.
     @MainActor
-    func testAuthPlayerCloseButtonDismisses() throws {
+    func testAuthPlayerSystemDismissReturnsToList() throws {
         try autoLogin()
         // navigateToPlayer() ends by tapping unified_list_video_cell — the player is open on return.
         try navigateToPlayer()
 
-        let closeButton = app.buttons["unified_player_close_button"]
-        XCTAssert(closeButton.waitForExistence(timeout: 10), "Close button not found in authenticated player")
-        closeButton.tap()
+        XCTAssert(playerScreen().waitForExistence(timeout: 10), "Player screen not found in authenticated player")
+        playerDismissControl().tap()
 
-        // Close button must be gone — confirms the player was dismissed and nav stack is clean.
+        // Player screen must be gone and the list restored — confirms clean dismissal.
         XCTAssertFalse(
-            closeButton.waitForExistence(timeout: 5),
-            "Close button still visible after tapping Close — authenticated player may not have dismissed"
+            playerScreen().waitForExistence(timeout: 5),
+            "Player screen still present after dismiss — authenticated player may not have closed"
+        )
+        XCTAssert(
+            app.buttons.matching(identifier: "unified_list_video_cell").firstMatch
+                .waitForExistence(timeout: 10),
+            "unified_list_video_cell not found after dismiss — did not return to the list"
         )
     }
 
@@ -688,10 +720,10 @@ final class GigHiveUITests: XCTestCase {
         // since video order matches API response order and badges appear in list order)
         cell.tap()
 
-        // Player opens — close it to trigger markViewed round-trip back to list
-        let closeButton = app.buttons["unified_player_close_button"]
-        XCTAssert(closeButton.waitForExistence(timeout: 10), "unified_player_close_button not found after tapping cell")
-        closeButton.tap()
+        // Player opens — dismiss it via the system affordance to trigger the
+        // markViewed round-trip back to list
+        XCTAssert(playerScreen().waitForExistence(timeout: 10), "unified_player_screen not found after tapping cell")
+        playerDismissControl().tap()
 
         // Allow the view to re-render after navigation back
         Thread.sleep(forTimeInterval: 1.0)
@@ -968,4 +1000,67 @@ final class GigHiveUITests: XCTestCase {
     // @testable import GigHive. They live in the GigHiveTests unit-test target
     // (XCTest, not XCUITest) at GigHiveTests/GigHiveTests.swift — declared in
     // project.yml and wired into the GigHive scheme testTargets.
+
+    // MARK: - Phase 6 — Player Screen Integration
+
+    /// 33. I will open a player card and verify the screen has NO custom Close
+    /// button — dismissal is the system affordance only (AVKit ⌄ for the modal
+    /// video player, nav-bar back for the pushed audio screen).
+    ///
+    /// Feature: feature_iphone_player_screen_integration.md
+    @MainActor
+    func testPlayerModalShowsSystemDismiss() throws {
+        try launchGuestList()
+
+        let cell = app.buttons.matching(identifier: "unified_list_video_cell").firstMatch
+        XCTAssert(cell.waitForExistence(timeout: 20), "No video cells — cannot test player dismissal affordance")
+        cell.tap()
+
+        XCTAssert(
+            playerScreen().waitForExistence(timeout: 10),
+            "unified_player_screen not found — player did not open"
+        )
+        XCTAssertFalse(
+            app.buttons["unified_player_close_button"].waitForExistence(timeout: 2),
+            "unified_player_close_button must not exist — it was removed in Phase 6"
+        )
+        XCTAssert(
+            playerDismissControl().exists,
+            "No dismissal affordance found — expected AVKit ⌄ (video modal) or nav-bar back (audio push)"
+        )
+    }
+
+    /// 34. I will rotate the device while the player is open and verify the player
+    /// screen survives landscape and portrait, then dismiss back to the list.
+    /// Regression guard for the rotation-squashed layout fixed by removing the
+    /// nested NavigationView (feature_iphone_player_screen_integration.md).
+    @MainActor
+    func testPlayerModalLandscapeKeepsPlayer() throws {
+        try launchGuestList()
+
+        let cell = app.buttons.matching(identifier: "unified_list_video_cell").firstMatch
+        XCTAssert(cell.waitForExistence(timeout: 20), "No video cells — cannot test player rotation")
+        cell.tap()
+
+        XCTAssert(playerScreen().waitForExistence(timeout: 10), "Player did not open")
+
+        let device = XCUIDevice.shared
+        defer { device.orientation = .portrait }
+        device.orientation = .landscapeLeft
+        XCTAssert(
+            playerScreen().waitForExistence(timeout: 5),
+            "Player screen lost after rotating to landscape"
+        )
+        device.orientation = .portrait
+        XCTAssert(
+            playerScreen().waitForExistence(timeout: 5),
+            "Player screen lost after rotating back to portrait"
+        )
+
+        playerDismissControl().tap()
+        XCTAssert(
+            cell.waitForExistence(timeout: 10),
+            "unified_list_video_cell not found after dismiss — did not return to the list"
+        )
+    }
 }

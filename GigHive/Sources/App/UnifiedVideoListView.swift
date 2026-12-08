@@ -34,6 +34,9 @@ struct UnifiedVideoListView: View {
     @State private var ownUploadIds: Set<Int> = []
     @State private var reportedIds: Set<Int> = []
     @State private var deletedIds: Set<Int> = []
+    /// Set when a video card is tapped — drives `.fullScreenCover` → system modal player.
+    /// Audio cards still push via NavigationLink; only .video files go modal.
+    @State private var selectedVideo: UnifiedVideo?
 
     // MARK: Authenticated delete state (Phase 5)
 
@@ -159,6 +162,9 @@ struct UnifiedVideoListView: View {
             )
             .navigationTitle(navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
+            .fullScreenCover(item: $selectedVideo) { video in
+                playerView(for: video)
+            }
             .onAppear {
                 if case .guest(let record) = context {
                     previousVideoCount = record.lastSeenVideoCount
@@ -374,57 +380,40 @@ struct UnifiedVideoListView: View {
 
     // MARK: - Video card
 
+    /// The player destination for a card — shared by the video fullScreenCover and
+    /// the audio NavigationLink so both paths build the config identically.
+    private func playerView(for video: UnifiedVideo) -> UnifiedVideoPlayerView {
+        UnifiedVideoPlayerView(
+            config: UnifiedVideoPlayerConfig(
+                url: video.streamURL,
+                credential: playerCredential,
+                allowInsecureTLS: playerAllowInsecureTLS,
+                fileType: video.fileType
+            ),
+            onAppear: {
+                logWithTimestamp("[UnifiedList] Player appeared — marking viewed id=\(video.id)")
+                markViewed(video.id)
+            }
+        )
+    }
+
     private func videoCard(video: UnifiedVideo) -> some View {
         GHCard(pad: 10) {
             HStack(alignment: .center, spacing: 12) {
-                NavigationLink(destination: UnifiedVideoPlayerView(
-                    config: UnifiedVideoPlayerConfig(
-                        url: video.streamURL,
-                        credential: playerCredential,
-                        allowInsecureTLS: playerAllowInsecureTLS,
-                        fileType: video.fileType
-                    ),
-                    onAppear: {
-                        logWithTimestamp("[UnifiedList] Player appeared — marking viewed id=\(video.id)")
-                        markViewed(video.id)
+                if video.fileType == .video {
+                    Button {
+                        selectedVideo = video
+                    } label: {
+                        playerCardLabel(video: video)
                     }
-                )) {
-                    HStack(spacing: 10) {
-                        Image(systemName: "play.circle.fill")
-                            .font(.system(size: 28))
-                            .foregroundColor(.yellow)
-                            .frame(width: 40, height: 40)
-                        AsyncThumbnail(url: video.thumbnailURL, credential: playerCredential)
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack(spacing: 6) {
-                                Text(primaryLabel(for: video))
-                                    .font(.subheadline)
-                                    .ghForeground(GHTheme.text)
-                                if capabilities.canShowNewBadge && !viewedIds.contains(video.id) {
-                                    Text("New")
-                                        .font(.caption2)
-                                        .foregroundColor(.orange)
-                                        .padding(.horizontal, 5)
-                                        .padding(.vertical, 2)
-                                        .background(Color.orange.opacity(0.15))
-                                        .cornerRadius(4)
-                                        .accessibilityIdentifier("unified_list_new_badge")
-                                }
-                            }
-                            Text(video.label?.isEmpty == false ? video.label! : "Untitled clip")
-                                .font(.caption)
-                                .ghForeground(GHTheme.muted)
-                            let metaParts = [video.date, video.duration.map { trimmedDuration($0) }].compactMap { $0 }.filter { !$0.isEmpty }
-                            if !metaParts.isEmpty {
-                                Text(metaParts.joined(separator: "  ·  "))
-                                    .font(.caption2)
-                                    .ghForeground(GHTheme.muted)
-                            }
-                        }
+                    .buttonStyle(PlainButtonStyle())
+                    .accessibilityIdentifier("unified_list_video_cell")
+                } else {
+                    NavigationLink(destination: playerView(for: video)) {
+                        playerCardLabel(video: video)
                     }
-                    .contentShape(Rectangle())
+                    .accessibilityIdentifier("unified_list_video_cell")
                 }
-                .accessibilityIdentifier("unified_list_video_cell")
 
                 Spacer()
 
@@ -455,6 +444,45 @@ struct UnifiedVideoListView: View {
                 }
             }
         }
+    }
+
+    /// The tappable card contents — shared by the video Button (modal player) and
+    /// the audio NavigationLink (pushed screen) so both look identical.
+    private func playerCardLabel(video: UnifiedVideo) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: "play.circle.fill")
+                .font(.system(size: 28))
+                .foregroundColor(.yellow)
+                .frame(width: 40, height: 40)
+            AsyncThumbnail(url: video.thumbnailURL, credential: playerCredential)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(primaryLabel(for: video))
+                        .font(.subheadline)
+                        .ghForeground(GHTheme.text)
+                    if capabilities.canShowNewBadge && !viewedIds.contains(video.id) {
+                        Text("New")
+                            .font(.caption2)
+                            .foregroundColor(.orange)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(Color.orange.opacity(0.15))
+                            .cornerRadius(4)
+                            .accessibilityIdentifier("unified_list_new_badge")
+                    }
+                }
+                Text(video.label?.isEmpty == false ? video.label! : "Untitled clip")
+                    .font(.caption)
+                    .ghForeground(GHTheme.muted)
+                let metaParts = [video.date, video.duration.map { trimmedDuration($0) }].compactMap { $0 }.filter { !$0.isEmpty }
+                if !metaParts.isEmpty {
+                    Text(metaParts.joined(separator: "  ·  "))
+                        .font(.caption2)
+                        .ghForeground(GHTheme.muted)
+                }
+            }
+        }
+        .contentShape(Rectangle())
     }
 
     /// Primary display name for a card row (context-aware fallback).
@@ -872,7 +900,7 @@ struct UnifiedVideoListView: View {
 
 struct UnifiedVideoListView_Previews: PreviewProvider {
     static var previews: some View {
-        NavigationView {
+        NavigationStack {
             UnifiedVideoListView(context: .guest(record: GuestUploadRecord(
                 statusNonce: "preview",
                 uploadJobId: 1,

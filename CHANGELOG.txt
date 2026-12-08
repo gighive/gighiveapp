@@ -1,8 +1,31 @@
 ***
 releaseNotes20261207.txt
+Changes: Rework video player: AVKit fullscreen presentation, no custom chrome
+ 
+Video files open an embedded AVPlayerViewController that auto-enters
+AVKit fullscreen (entersFullScreenWhenPlaybackBegins) inside a
+fullScreenCover — system controls, rotation, and ⌄ dismissal.
+Audio keeps the custom screen minus the nested NavigationView and
+Close button. Removes global nav-bar appearance hacks and the dead
+#available(iOS16) branch; moves AVAudioSession config off the main
+thread (hang-risk warning). Phase 6 tests 33–34 added.
+
+***
+releaseNotes20261207.txt
 Changes: minor error message fixes
 
-
+macbook2025:gighiveapp sodo$ git status
+On branch master
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   CHANGELOG.txt
+	modified:   GigHive/Configs/AppInfo.plist
+	modified:   GigHive/Configs/GigHive.entitlements
+	modified:   GigHive/GigHive.xcodeproj/project.pbxproj
+	modified:   GigHive/GigHive.xcodeproj/xcshareddata/xcschemes/GigHive.xcscheme
+	modified:   GigHive/Sources/App/SplashView.swift
+	modified:   GigHive/Sources/App/TUSUploadClient.swift
+	modified:   GigHive/project.yml
 
 ***
 releaseNotes20261207.txt

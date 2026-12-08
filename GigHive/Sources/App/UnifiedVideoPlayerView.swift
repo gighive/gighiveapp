@@ -37,51 +37,101 @@ final class AudioPlaybackState: ObservableObject {
     }
 }
 
-// MARK: - PlayerViewController
+// MARK: - FullScreenPlayerHost
 //
-// Moved here from MediaPlayerView.swift (Step 3).
+// Embeds AVPlayerViewController as a child of a bare container VC, then lets
+// AVKit auto-enter fullscreen via entersFullScreenWhenPlaybackBegins — the
+// system renders the full player interface: transport controls, rotation,
+// PiP, AirPlay, and the ⌄ collapse button. The container exists only to own
+// the embedded player and to notice when the AVKit fullscreen session ends.
+//
+// NOTE: presenting AVPlayerViewController itself modally does NOT work — AVKit
+// expects to own its fullscreen container. Observed 2026-12-08: the modal
+// self-dismissed ~250 ms after present with "Presented view is not of type
+// AVPresentationContainerView. Falling back to out-of-band presented view."
+// This is why the embedded + entersFullScreenWhenPlaybackBegins path is used
+// instead (enterFullScreenPresentation does not exist on iOS).
 
-struct PlayerViewController: UIViewControllerRepresentable {
+final class PlayerContainerViewController: UIViewController {
+    var onDidAppear: (() -> Void)?
+    var onPlayerDismissed: (() -> Void)?
+    /// Set when AVKit's fullscreen presentation begins (willBegin delegate).
+    var sawFullScreen = false
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if sawFullScreen {
+            // Fullscreen presentation ended — the embedded player is visible
+            // again. Treat that as dismissal of the whole cover (the user
+            // tapped the system ⌄; they never need to see the bare embed).
+            onPlayerDismissed?()
+            return
+        }
+        onDidAppear?()
+    }
+}
+
+struct FullScreenPlayerHost: UIViewControllerRepresentable {
     let player: AVPlayer
+    let onDismiss: () -> Void
 
-    func makeUIViewController(context: Context) -> AVPlayerViewController {
-        logWithTimestamp("[PlayerVC] makeUIViewController called")
-        let controller = AVPlayerViewController()
-        controller.player = player
-        controller.allowsPictureInPicturePlayback = true
-        controller.showsPlaybackControls = true
-        controller.delegate = context.coordinator
-        logWithTimestamp("[PlayerVC] Created controller with player=\(player)")
-        return controller
+    func makeUIViewController(context: Context) -> PlayerContainerViewController {
+        let vc = PlayerContainerViewController()
+        vc.view.backgroundColor = .black
+        vc.onDidAppear = { context.coordinator.attachAndEnterFullScreen(on: vc) }
+        vc.onPlayerDismissed = onDismiss
+        return vc
     }
 
-    func updateUIViewController(_ uiViewController: AVPlayerViewController, context: Context) {
-        let currentTime = uiViewController.player?.currentTime().seconds ?? -1
-        let rate = uiViewController.player?.rate ?? -1
-        logWithTimestamp("[PlayerVC] updateUIViewController called - currentTime=\(currentTime) rate=\(rate)")
-        if uiViewController.player !== player {
-            logWithTimestamp("[PlayerVC] ⚠️ Player instance changed, updating (this should NOT happen)")
-            uiViewController.player = player
-        } else {
-            logWithTimestamp("[PlayerVC] ✅ Player instance is the same, no update needed")
+    func updateUIViewController(_ vc: PlayerContainerViewController, context: Context) {
+        if vc.view.window != nil {
+            context.coordinator.attachAndEnterFullScreen(on: vc)
         }
     }
 
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(player: player, onDismiss: onDismiss)
     }
 
-    class Coordinator: NSObject, AVPlayerViewControllerDelegate {
+    final class Coordinator: NSObject, AVPlayerViewControllerDelegate {
+        var didAttach = false
+        weak var container: PlayerContainerViewController?
+        let player: AVPlayer
+        let onDismiss: () -> Void
+
+        init(player: AVPlayer, onDismiss: @escaping () -> Void) {
+            self.player = player
+            self.onDismiss = onDismiss
+        }
+
+        func attachAndEnterFullScreen(on vc: PlayerContainerViewController) {
+            guard !didAttach else { return }
+            didAttach = true
+            container = vc
+            let playerVC = AVPlayerViewController()
+            playerVC.player = player
+            playerVC.allowsPictureInPicturePlayback = true
+            playerVC.showsPlaybackControls = true
+            playerVC.delegate = self
+            vc.addChild(playerVC)
+            playerVC.view.frame = vc.view.bounds
+            playerVC.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            vc.view.addSubview(playerVC.view)
+            playerVC.didMove(toParent: vc)
+            playerVC.entersFullScreenWhenPlaybackBegins = true
+            playerVC.exitsFullScreenWhenPlaybackEnds = true
+            logWithTimestamp("[PlayerVC] Embedded player attached; auto-fullscreen on play")
+            player.play()
+        }
+
         func playerViewController(_ playerViewController: AVPlayerViewController, willBeginFullScreenPresentationWithAnimationCoordinator coordinator: UIViewControllerTransitionCoordinator) {
-            let currentTime = playerViewController.player?.currentTime().seconds ?? -1
-            let rate = playerViewController.player?.rate ?? -1
-            logWithTimestamp("[PlayerVC] 🔲 Will BEGIN fullscreen presentation - time=\(currentTime) rate=\(rate)")
+            logWithTimestamp("[PlayerVC] 🔲 Will BEGIN fullscreen presentation")
+            container?.sawFullScreen = true
         }
 
         func playerViewController(_ playerViewController: AVPlayerViewController, willEndFullScreenPresentationWithAnimationCoordinator coordinator: UIViewControllerTransitionCoordinator) {
-            let currentTime = playerViewController.player?.currentTime().seconds ?? -1
-            let rate = playerViewController.player?.rate ?? -1
-            logWithTimestamp("[PlayerVC] 🔲 Will END fullscreen presentation - time=\(currentTime) rate=\(rate)")
+            logWithTimestamp("[PlayerVC] 🔲 Will END fullscreen presentation — closing cover")
+            onDismiss()
         }
     }
 }
@@ -104,7 +154,7 @@ struct UnifiedVideoPlayerView: View {
     /// Called in player's onAppear — used by the list view to mark the video as viewed.
     var onAppear: (() -> Void)? = nil
 
-    @Environment(\.presentationMode) private var presentationMode
+    @Environment(\.dismiss) private var dismiss
 
     // MARK: State — player and resource loader
     @State private var player: AVPlayer? = nil
@@ -123,7 +173,7 @@ struct UnifiedVideoPlayerView: View {
     @State private var timeObserverToken: Any? = nil
 
     // MARK: State — playback control
-    /// Prevents double-play when PlayerViewController re-appears after full-screen exit.
+    /// Prevents double-play when the host view re-appears after the modal player is dismissed.
     @State private var hasAutoPlayed: Bool = false
     @State private var errorMessage: String? = nil
     @State private var overlayState: PlaybackOverlayState = .loading("Loading media…")
@@ -137,47 +187,22 @@ struct UnifiedVideoPlayerView: View {
     var body: some View {
         Group {
             if isVideo {
-                NavigationView {
-                    Group {
-                        if let player = player {
-                            PlayerViewController(player: player)
-                                .onAppear {
-                                    if !hasAutoPlayed {
-                                        logWithTimestamp("[Player] PlayerViewController appeared; starting playback")
-                                        player.play()
-                                        hasAutoPlayed = true
-                                    } else {
-                                        logWithTimestamp("[Player] PlayerViewController appeared; skipping autoplay (already played)")
-                                    }
-                                }
-                                .overlay(overlayContent)
-                        } else {
-                            overlayContent
-                        }
-                    }
-                    .navigationTitle(titleText)
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .navigationBarTrailing) {
-                            Button("Close") { close() }
-                                .accessibilityIdentifier("unified_player_close_button")
-                        }
-                    }
-                }
+                videoRootContent
             } else {
                 audioRootContent
             }
         }
         .onAppear {
             onAppear?()
-            if isVideo {
-                configureNavigationBarAppearance()
-            }
-            do {
-                try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
-                try AVAudioSession.sharedInstance().setActive(true)
-            } catch {
-                logWithTimestamp("[Player] AudioSession error: \(error.localizedDescription)")
+            // AVAudioSession calls are IPC to mediaserverd and can block — keep
+            // them off the main thread (Xcode "AVAudioSession Hang Risk").
+            Task.detached(priority: .userInitiated) {
+                do {
+                    try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [])
+                    try AVAudioSession.sharedInstance().setActive(true)
+                } catch {
+                    logWithTimestamp("[Player] AudioSession error: \(error.localizedDescription)")
+                }
             }
             if player == nil {
                 Task { await preparePlayer() }
@@ -186,15 +211,51 @@ struct UnifiedVideoPlayerView: View {
             }
         }
         .onDisappear {
-            // Called on both back-navigation and the Close button path.
+            // Called on both modal dismissal (video) and back-navigation (audio).
             // cleanup() is idempotent: all observers/tokens are nilled after the
-            // first call, so a second call from close() → dismiss() is a no-op.
+            // first call.
             cleanup()
-            if isVideo {
-                resetNavigationBarAppearance()
-            }
         }
         .ghFullScreenBackground(GHTheme.bg)
+    }
+
+    // MARK: - Video root
+
+    /// Video plays in AVKit's own fullscreen presentation (FullScreenPlayerHost)
+    /// — no custom chrome during playback. The cover's only own UI is the
+    /// loading/error overlay plus a small Back button that is COVERED by the
+    /// fullscreen presentation while it is active; it remains the guaranteed
+    /// exit during loading, on failure, or if fullscreen never engages.
+    @ViewBuilder
+    private var videoRootContent: some View {
+        ZStack(alignment: .topLeading) {
+            Color.black.ignoresSafeArea()
+            if let player = player {
+                FullScreenPlayerHost(player: player) {
+                    logWithTimestamp("[Player] System player dismissed — closing cover")
+                    dismiss()
+                }
+                .ignoresSafeArea()
+            }
+            overlayContent
+            VStack {
+                Button("Back") {
+                    logWithTimestamp("[Player] Cover Back tapped")
+                    dismiss()
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.white)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(Color.white.opacity(0.14))
+                .cornerRadius(10)
+                .padding(.top, 8)
+                .padding(.leading, 16)
+                .accessibilityIdentifier("unified_player_back")
+                Spacer()
+            }
+        }
+        .accessibilityIdentifier("unified_player_screen")
     }
 
     // MARK: - Title
@@ -209,38 +270,28 @@ struct UnifiedVideoPlayerView: View {
 
     @ViewBuilder
     private var audioRootContent: some View {
-        NavigationView {
-            VStack(spacing: 0) {
-                Group {
-                    if let player = player {
-                        audioPlayerContent(player: player)
-                            .onAppear {
-                                if case .loading = overlayState {
-                                    overlayState = .none
-                                    logAudioUIState(prefix: "[AudioUI] cleared loading on appear")
-                                }
+        VStack(spacing: 0) {
+            Group {
+                if let player = player {
+                    audioPlayerContent(player: player)
+                        .onAppear {
+                            if case .loading = overlayState {
+                                overlayState = .none
+                                logAudioUIState(prefix: "[AudioUI] cleared loading on appear")
                             }
-                        if case .failed = overlayState {
-                            overlayContent
                         }
-                    } else {
+                    if case .failed = overlayState {
                         overlayContent
                     }
-                }
-            }
-            .navigationTitle(titleText)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Close") {
-                        logWithTimestamp("[AudioUI] NavBar Close tapped")
-                        close()
-                    }
-                    .accessibilityIdentifier("unified_player_close_button")
+                } else {
+                    overlayContent
                 }
             }
         }
-        .navigationViewStyle(StackNavigationViewStyle())
+        .navigationTitle(titleText)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .accessibilityIdentifier("unified_player_screen")
     }
 
     // MARK: - Overlay
@@ -370,13 +421,7 @@ struct UnifiedVideoPlayerView: View {
         }
     }
 
-    // MARK: - Close / cleanup
-
-    private func close() {
-        logWithTimestamp("[Player] Close tapped")
-        cleanup()
-        presentationMode.wrappedValue.dismiss()
-    }
+    // MARK: - Cleanup
 
     private func cleanup() {
         logWithTimestamp("[Player] Cleaning up player resources")
@@ -404,29 +449,6 @@ struct UnifiedVideoPlayerView: View {
         Task { @MainActor in
             audioState.reset()
         }
-    }
-
-    // MARK: - Navigation bar appearance
-
-    private func configureNavigationBarAppearance() {
-        let appearance = UINavigationBarAppearance()
-        appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = UIColor.black
-        appearance.titleTextAttributes = [.foregroundColor: UIColor.white]
-        appearance.largeTitleTextAttributes = [.foregroundColor: UIColor.white]
-        UINavigationBar.appearance().standardAppearance = appearance
-        UINavigationBar.appearance().scrollEdgeAppearance = appearance
-        UINavigationBar.appearance().compactAppearance = appearance
-        UINavigationBar.appearance().tintColor = .white
-    }
-
-    private func resetNavigationBarAppearance() {
-        let appearance = UINavigationBarAppearance()
-        appearance.configureWithDefaultBackground()
-        UINavigationBar.appearance().standardAppearance = appearance
-        UINavigationBar.appearance().scrollEdgeAppearance = appearance
-        UINavigationBar.appearance().compactAppearance = appearance
-        UINavigationBar.appearance().tintColor = nil
     }
 
     // MARK: - Overlay helpers
