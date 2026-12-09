@@ -1,4 +1,13 @@
 ***
+releaseNotes20261208.txt
+Changes: fix(player): tolerate HTTP 200 to ranged media requests; move Back off AVKit controls
+ 
+Apache origin intermittently answers Range requests with 200; slice the
+requested window from the full body instead of failing the item. Back
+button moved to top-right (was covering AVKit's ✕/audio controls).
+UI tests: post-launch settle delay to reduce main-thread-busy flakes. 
+ 
+***
 releaseNotes20261207.txt
 Changes: Rework video player: AVKit fullscreen presentation, no custom chrome
  
@@ -9,6 +18,18 @@ Audio keeps the custom screen minus the nested NavigationView and
 Close button. Removes global nav-bar appearance hacks and the dead
 #available(iOS16) branch; moves AVAudioSession config off the main
 thread (hang-risk warning). Phase 6 tests 33–34 added.
+
+macbook2025:gighiveapp sodo$ git status
+On branch master
+Your branch is up to date with 'origin/master'.
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	modified:   CHANGELOG.txt
+	modified:   GigHive/GigHiveUITests/GigHiveUITests.swift
+	modified:   GigHive/Sources/App/GigHiveApp.swift
+	modified:   GigHive/Sources/App/UnifiedVideoListView.swift
+	modified:   GigHive/Sources/App/UnifiedVideoPlayerView.swift
 
 ***
 releaseNotes20261207.txt

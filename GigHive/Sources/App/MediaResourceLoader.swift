@@ -15,6 +15,11 @@ final class MediaResourceLoader: NSObject, AVAssetResourceLoaderDelegate, URLSes
         var requestedOffset: Int64 = 0
         var requestedLength: Int64 = 0 // 0 means open-ended
         var bytesDelivered: Int64 = 0
+        /// Set when the edge answered a Range request with HTTP 200 — the stream
+        /// is the whole file from byte 0, so we slice the window out ourselves.
+        var fullBodyResponse: Bool = false
+        /// Absolute file offset of the next byte arriving on the wire (0 for a 200 full body).
+        var streamPosition: Int64 = 0
         init(_ req: AVAssetResourceLoadingRequest, session: URLSession) {
             self.loadingRequest = req
             self.session = session
@@ -127,7 +132,14 @@ final class MediaResourceLoader: NSObject, AVAssetResourceLoaderDelegate, URLSes
             completionHandler(.cancel)
             return
         }
-        if requestedRange && http.statusCode != 206 {
+        if requestedRange && http.statusCode == 200 {
+            // Some CDN edges (observed: Cloudflare nodes, cf-cache-status BYPASS)
+            // intermittently ignore the Range header and return the entire file.
+            // Not fatal — slice the requested window out of the stream client-side.
+            state.fullBodyResponse = true
+            logWithTimestamp("[Loader] ⚠️ 200 to range request (edge ignored Range); slicing bytes \(state.requestedOffset)+ from full body")
+        }
+        if requestedRange && http.statusCode != 206 && !state.fullBodyResponse {
             state.finished = true
             let message = "Server did not honor byte-range request for media playback. Expected HTTP 206 Partial Content but received HTTP \(http.statusCode)."
             lastFailureMessage = message
@@ -158,7 +170,7 @@ final class MediaResourceLoader: NSObject, AVAssetResourceLoaderDelegate, URLSes
             return
         }
         if let info = state.loadingRequest.contentInformationRequest {
-            info.isByteRangeAccessSupported = (http.value(forHTTPHeaderField: "Accept-Ranges")?.lowercased().contains("bytes") == true)
+            info.isByteRangeAccessSupported = (http.value(forHTTPHeaderField: "Accept-Ranges")?.lowercased().contains("bytes") == true) && !state.fullBodyResponse
             // Determine content length
             if let cr = http.value(forHTTPHeaderField: "Content-Range"),
                let totalStr = cr.split(separator: "/").last, let total = Int64(totalStr) {
@@ -187,8 +199,25 @@ final class MediaResourceLoader: NSObject, AVAssetResourceLoaderDelegate, URLSes
 
     func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
         guard let state = tasks[dataTask], !state.finished, let dataReq = state.loadingRequest.dataRequest else { return }
-        dataReq.respond(with: data)
-        state.bytesDelivered += Int64(data.count)
+        if state.fullBodyResponse {
+            // Whole file on the wire from byte 0 — forward only the overlap
+            // with the requested window; discard the rest.
+            let chunkStart = state.streamPosition
+            let chunkEnd = chunkStart + Int64(data.count)
+            state.streamPosition = chunkEnd
+            let wantStart = state.requestedOffset
+            let wantEnd = state.requestedLength > 0 ? wantStart + state.requestedLength : Int64.max
+            let lo = max(chunkStart, wantStart)
+            let hi = min(chunkEnd, wantEnd)
+            if hi > lo {
+                let sub = data.subdata(in: Int(lo - chunkStart)..<Int(hi - chunkStart))
+                dataReq.respond(with: sub)
+                state.bytesDelivered += Int64(sub.count)
+            }
+        } else {
+            dataReq.respond(with: data)
+            state.bytesDelivered += Int64(data.count)
+        }
         // If AVPlayer requested a fixed length, finish once satisfied
         if state.requestedLength > 0, state.bytesDelivered >= state.requestedLength {
             state.finished = true

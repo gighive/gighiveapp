@@ -477,6 +477,9 @@ final class GigHiveUITests: XCTestCase {
         }
         app.launchArguments = ["--uitesting", "--uitest-inject-guest-nonce", "--uitest-navigate-guest-list"]
         app.launch()
+        // Same anti-flake settle delay as launchAuthListWithToken — snapshot
+        // polling during a busy launch-time main thread can wedge XCTest.
+        Thread.sleep(forTimeInterval: 5)
         // SplashView injects the record and auto-pushes UnifiedVideoListView after 0.6 s.
         return (nonce, host)
     }
@@ -802,6 +805,12 @@ final class GigHiveUITests: XCTestCase {
         }
 
         app.launch()
+
+        // Let launch work (auto-login fetch, first list render) finish before
+        // accessibility polling begins — XCTest snapshot requests contending
+        // with a busy launch-time main thread is a known flake source
+        // ("process main thread busy for 30.0s" at waitForExistence).
+        Thread.sleep(forTimeInterval: 5)
 
         // Confirm list loaded — prevents vacuous passes on empty/failed loads.
         XCTAssert(

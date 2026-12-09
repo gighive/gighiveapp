@@ -58,6 +58,16 @@
             isEnabled = "YES">
          </EnvironmentVariable>
          <EnvironmentVariable
+            key = "GH_TEST_GUEST_JOB_ID"
+            value = "3"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "GH_TEST_DELETE_FILE_ID"
+            value = "2"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
             key = "GH_TEST_INSECURE"
             value = "1"
             isEnabled = "YES">
@@ -140,6 +150,16 @@
             isEnabled = "YES">
          </EnvironmentVariable>
          <EnvironmentVariable
+            key = "GH_TEST_GUEST_JOB_ID"
+            value = "3"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "GH_TEST_DELETE_FILE_ID"
+            value = "2"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
             key = "GH_TEST_INSECURE"
             value = "1"
             isEnabled = "YES">
@@ -191,6 +211,16 @@
          <EnvironmentVariable
             key = "GH_TEST_GUEST_NONCE"
             value = "FILL_IN"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "GH_TEST_GUEST_JOB_ID"
+            value = "3"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "GH_TEST_DELETE_FILE_ID"
+            value = "2"
             isEnabled = "YES">
          </EnvironmentVariable>
          <EnvironmentVariable

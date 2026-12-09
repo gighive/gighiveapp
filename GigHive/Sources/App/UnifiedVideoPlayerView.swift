@@ -223,12 +223,13 @@ struct UnifiedVideoPlayerView: View {
 
     /// Video plays in AVKit's own fullscreen presentation (FullScreenPlayerHost)
     /// — no custom chrome during playback. The cover's only own UI is the
-    /// loading/error overlay plus a small Back button that is COVERED by the
-    /// fullscreen presentation while it is active; it remains the guaranteed
-    /// exit during loading, on failure, or if fullscreen never engages.
+    /// loading/error overlay plus a small Back button pinned top-RIGHT so it
+    /// can't overlap AVKit's top-left dismiss/AirPlay cluster; it is COVERED
+    /// by the fullscreen presentation while that is active, and remains the
+    /// guaranteed exit during loading, on failure, or if fullscreen never engages.
     @ViewBuilder
     private var videoRootContent: some View {
-        ZStack(alignment: .topLeading) {
+        ZStack(alignment: .topTrailing) {
             Color.black.ignoresSafeArea()
             if let player = player {
                 FullScreenPlayerHost(player: player) {
@@ -250,7 +251,7 @@ struct UnifiedVideoPlayerView: View {
                 .background(Color.white.opacity(0.14))
                 .cornerRadius(10)
                 .padding(.top, 8)
-                .padding(.leading, 16)
+                .padding(.trailing, 16)
                 .accessibilityIdentifier("unified_player_back")
                 Spacer()
             }
